@@ -250,6 +250,117 @@
 
         .status-msg.ok { color: var(--success); }
         .status-msg.err { color: var(--danger); }
+
+        /* GitHub直接更新 & 遅延テストパネル */
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .panel-card {
+            background: #f8fafc;
+            border: 1px solid var(--border-main);
+            border-radius: 10px;
+            padding: 18px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .panel-card.github-card {
+            border-color: #cbd5e1;
+            background: #f8fafc;
+        }
+        .panel-card.delay-card {
+            border-color: #c4b5fd;
+            background: #faf5ff;
+        }
+        .panel-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .pill-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background: #e2e8f0;
+            color: #334155;
+        }
+        .pill-badge.active {
+            background: #7c3aed;
+            color: #ffffff;
+        }
+        .pill-badge.gh {
+            background: #0f172a;
+            color: #ffffff;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .form-field label {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--text-sub);
+        }
+        .form-field input, .form-field select {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 7px 10px;
+            font-size: 0.82rem;
+            color: var(--text-main);
+        }
+        .action-btn.purple {
+            background: #7c3aed;
+        }
+        .action-btn.purple:hover {
+            background: #6d28d9;
+        }
+        .action-btn.dark {
+            background: #0f172a;
+        }
+        .action-btn.dark:hover {
+            background: #1e293b;
+        }
+        .action-btn.danger {
+            background: #ef4444;
+        }
+        .action-btn.danger:hover {
+            background: #dc2626;
+        }
+        .delay-select-cell {
+            padding: 4px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: #ffffff;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+        .delay-select-cell.has-delay {
+            background: #fef3c7;
+            border-color: #f59e0b;
+            color: #92400e;
+        }
+        .delay-select-cell.has-cancel {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
     </style>
 </head>
 <body>
@@ -257,13 +368,88 @@
         <header class="header">
             <span class="badge-tag">時刻表マスター管理</span>
             <h1>西東京バス 時刻表データ（メンテナンス画面）</h1>
-            <p class="sub-desc">本ファイルは、バス運行情報案内システムの時刻表データを管理・保持するファイルです。直接編集または下のJSONエディタから更新できます。</p>
+            <p class="sub-desc">本ファイルは、バス運行情報案内システムの時刻表データを管理・保持するファイルです。GitHubリポジトリへの直接更新や、遅延テストの設定・実行が行えます。</p>
         </header>
 
         <div class="info-box">
             💡 <strong>運用・メンテナンス方法：</strong><br>
             ・メイン画面（<code>index.html</code>）は、起動時にこの <code>timetable.html</code> 内の <code>#bus-timetable-data</code> から自動的に最新の時刻表を取得します。<br>
-            ・ダイヤ改正や時刻変更があった場合は、本ファイル内の時刻データを修正・保存するだけで、メイン画面へ即座に反映されます。
+            ・GitHub Pages で公開している場合は、下の「GitHubリポジトリ直接更新」からトークン（PAT）を入力して直接コミット（上書き）できます。
+        </div>
+
+        <div class="control-grid">
+            <!-- GitHub REST API 直接更新パネル -->
+            <section class="panel-card github-card">
+                <div class="panel-title">
+                    <span>GitHub リポジトリ直接更新</span>
+                    <span class="pill-badge gh">GitHub REST API</span>
+                </div>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="gh-repo">リポジトリ (owner/repo)</label>
+                        <input type="text" id="gh-repo" placeholder="例: username/soka-bus-board">
+                    </div>
+                    <div class="form-field">
+                        <label for="gh-branch">ブランチ名</label>
+                        <input type="text" id="gh-branch" value="main" placeholder="main">
+                    </div>
+                    <div class="form-field">
+                        <label for="gh-path">ファイルパス</label>
+                        <input type="text" id="gh-path" value="timetable.html" placeholder="timetable.html">
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label for="gh-pat">GitHub Personal Access Token (PAT) ※コードに保存されません</label>
+                    <input type="password" id="gh-pat" placeholder="github_pat_... または ghp_..." autocomplete="off">
+                    <label style="display:flex; align-items:center; gap:6px; font-weight:500; color:var(--text-muted); margin-top:3px; cursor:pointer;">
+                        <input type="checkbox" id="gh-keep-session"> このタブを閉じるまでPATを一時保持する（sessionStorage）
+                    </label>
+                </div>
+                <div class="form-field">
+                    <label for="gh-commit-msg">コミットメッセージ</label>
+                    <input type="text" id="gh-commit-msg" value="Update bus timetable via timetable.html" placeholder="コミットメッセージ">
+                </div>
+                <div class="btn-group" style="flex-wrap:wrap;">
+                    <button class="action-btn dark" id="btn-gh-commit" onclick="commitTimetableToGitHub()">更新（GitHubへ直接コミット）</button>
+                    <button class="action-btn secondary" onclick="saveGitHubRepoMeta()">リポジトリ設定を保存</button>
+                </div>
+                <div id="gh-status-msg" class="status-msg" style="margin-top:2px;"></div>
+            </section>
+
+            <!-- 遅延テスト設定・実行パネル -->
+            <section class="panel-card delay-card">
+                <div class="panel-title">
+                    <span>リアルタイム遅延テスト設定</span>
+                    <span class="pill-badge" id="delay-test-badge">OFF</span>
+                </div>
+                <div style="font-size:0.78rem; color:var(--text-sub); line-height:1.45;">
+                    メイン画面（<code>index.html</code>）での「+何分」遅延表示・徒歩判定を、時刻表側から設定してテスト実行できます。下の時刻表テーブルの各便からも個別に遅延を指定できます。
+                </div>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="delay-mode-preset">テストパターン</label>
+                        <select id="delay-mode-preset" onchange="onDelayPresetChange()">
+                            <option value="mixed">ミックス（+3分/+6分/定刻/+2分/+8分）</option>
+                            <option value="uniform">全便一律で遅延</option>
+                            <option value="custom_only">下の時刻表で指定した便のみ</option>
+                        </select>
+                    </div>
+                    <div class="form-field" id="uniform-delay-field" style="display:none;">
+                        <label for="delay-uniform-min">一律遅延時間（分）</label>
+                        <input type="number" id="delay-uniform-min" min="0" max="60" value="5">
+                    </div>
+                </div>
+                <div id="delay-custom-summary" style="font-size:0.76rem; color:#5b21b6; font-weight:700;">
+                    個別指定中の便：0便
+                </div>
+                <div class="btn-group" style="flex-wrap:wrap;">
+                    <button class="action-btn purple" onclick="runDelayTestFromTimetable(true)">遅延テストを実行（案内画面を開く）</button>
+                    <button class="action-btn secondary" onclick="applyDelayTestOnly()">設定を保存（別タブへ即時反映）</button>
+                    <button class="action-btn danger" onclick="stopDelayTestFromTimetable()">テスト停止</button>
+                    <button class="action-btn secondary" onclick="clearCustomDelays()">個別設定クリア</button>
+                </div>
+                <div id="delay-status-msg" class="status-msg" style="margin-top:2px;"></div>
+            </section>
         </div>
 
         <div class="tab-bar" id="stop-tabs"></div>
@@ -283,8 +469,9 @@
                     <div class="editor-title">時刻表JSONマスターエディタ</div>
                     <div style="font-size:0.75rem; color:var(--text-muted);">直接JSONを編集して「構文チェック & 反映」を押すことで、テーブルおよびデータが更新されます。</div>
                 </div>
-                <div class="btn-group">
+                <div class="btn-group" style="flex-wrap:wrap;">
                     <button class="action-btn" onclick="applyJsonEdit()">構文チェック & 反映</button>
+                    <button class="action-btn dark" onclick="commitTimetableToGitHub()">GitHubへ直接更新</button>
                     <button class="action-btn secondary" onclick="downloadUpdatedHtml()">変更後のHTMLをダウンロード</button>
                     <button class="action-btn secondary" onclick="resetJson()">元に戻す</button>
                 </div>
@@ -5305,13 +5492,47 @@
             console.error('時刻表JSONのパースに失敗しました:', e);
         }
 
+        // Object Script / iframe 連携：親ウィンドウ（index.html）へ時刻表データを送信（file:// 環境でも動作）
+        function notifyParentTimetable() {
+            if (window.parent && window.parent !== window && window.BUS_TIMETABLE_DATA) {
+                try {
+                    window.parent.postMessage({
+                        type: 'SOKA_BUS_TIMETABLE_DATA',
+                        data: window.BUS_TIMETABLE_DATA
+                    }, '*');
+                } catch (e) {
+                    console.warn('親ウィンドウへのpostMessage送信に失敗:', e);
+                }
+            }
+        }
+        notifyParentTimetable();
+
+        window.addEventListener('message', function(event) {
+            if (event && event.data && event.data.type === 'SOKA_BUS_REQUEST_TIMETABLE') {
+                notifyParentTimetable();
+            }
+        });
+
         // メンテナンス画面用 表示・編集ロジック
+        const STORAGE_KEY_GH_META    = 'soka_bus_gh_repo_meta_v1';
+        const SESSION_KEY_GH_PAT     = 'soka_bus_gh_pat_session_v1';
+        const STORAGE_KEY_DELAY_TEST = 'soka_bus_delay_test_config_v1';
+
         let currentStopIndex = 0;
         let currentDayType = 'weekday';
         let timetableData = window.BUS_TIMETABLE_DATA || [];
 
+        let delayTestConfig = {
+            enabled: false,
+            preset: 'mixed',
+            uniformMinutes: 5,
+            overrides: {} // key: `${stopName}|${time}|${routeId}` -> number(秒) or "CANCELED"
+        };
+
         function initMaintenanceUI() {
             document.getElementById('json-textarea').value = JSON.stringify(timetableData, null, 2);
+            initGitHubSettingsUI();
+            loadDelayTestConfigUI();
             renderStopTabs();
             renderTable();
         }
@@ -5339,6 +5560,22 @@
             renderTable();
         }
 
+        function getOverrideKey(stopName, dep) {
+            return `${stopName}|${dep.time}|${dep.route_id}`;
+        }
+
+        function onRowDelayChange(key, val) {
+            if (val === '') {
+                delete delayTestConfig.overrides[key];
+            } else if (val === 'CANCELED') {
+                delayTestConfig.overrides[key] = 'CANCELED';
+            } else {
+                delayTestConfig.overrides[key] = parseInt(val, 10) * 60;
+            }
+            saveDelayTestConfigOnly();
+            renderTable();
+        }
+
         function renderTable() {
             const container = document.getElementById('table-container');
             if (!timetableData || timetableData.length === 0) {
@@ -5361,18 +5598,50 @@
                 <table class="timetable-table">
                     <thead>
                         <tr>
-                            <th style="width: 80px;">No.</th>
-                            <th style="width: 120px;">発車時刻</th>
-                            <th style="width: 140px;">系統</th>
+                            <th style="width: 60px;">No.</th>
+                            <th style="width: 100px;">発車時刻</th>
+                            <th style="width: 115px;">系統</th>
                             <th>経由</th>
                             <th>行先</th>
-                            <th style="width: 90px;">種別</th>
+                            <th style="width: 70px;">種別</th>
+                            <th style="width: 145px;">遅延テスト設定</th>
                         </tr>
                     </thead>
                     <tbody>
             `;
 
+            const delayOptions = [
+                { val: '', label: '一括/自動' },
+                { val: '0', label: '定刻 (0分)' },
+                { val: '1', label: '+1分遅れ' },
+                { val: '2', label: '+2分遅れ' },
+                { val: '3', label: '+3分遅れ' },
+                { val: '5', label: '+5分遅れ' },
+                { val: '8', label: '+8分遅れ' },
+                { val: '10', label: '+10分遅れ' },
+                { val: '15', label: '+15分遅れ' },
+                { val: '20', label: '+20分遅れ' },
+                { val: 'CANCELED', label: '運休' }
+            ];
+
             schedule.departures.forEach((dep, i) => {
+                const key = getOverrideKey(stop.stop_name, dep);
+                const ov = delayTestConfig.overrides ? delayTestConfig.overrides[key] : undefined;
+                let curVal = '';
+                let cls = 'delay-select-cell';
+                if (ov === 'CANCELED') {
+                    curVal = 'CANCELED';
+                    cls += ' has-cancel';
+                } else if (typeof ov === 'number') {
+                    curVal = String(Math.round(ov / 60));
+                    if (ov > 0) cls += ' has-delay';
+                }
+
+                const escapedKey = key.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                const optionsHtml = delayOptions.map(o =>
+                    `<option value="${o.val}" ${curVal === o.val ? 'selected' : ''}>${o.label}</option>`
+                ).join('');
+
                 html += `
                     <tr>
                         <td>${i + 1}</td>
@@ -5381,6 +5650,11 @@
                         <td>${dep.via || '-'}</td>
                         <td><strong>${dep.destination}</strong></td>
                         <td>${dep.type || '-'}</td>
+                        <td>
+                            <select class="${cls}" onchange="onRowDelayChange('${escapedKey}', this.value)">
+                                ${optionsHtml}
+                            </select>
+                        </td>
                     </tr>
                 `;
             });
@@ -5396,7 +5670,7 @@
             return type;
         }
 
-        function applyJsonEdit() {
+        function applyJsonEdit(silent = false) {
             const statusMsg = document.getElementById('status-msg');
             try {
                 const text = document.getElementById('json-textarea').value;
@@ -5407,11 +5681,16 @@
                 document.getElementById('bus-timetable-data').textContent = JSON.stringify(parsed, null, 2);
                 renderStopTabs();
                 renderTable();
-                statusMsg.className = 'status-msg ok';
-                statusMsg.textContent = '✓ JSON構文チェックOK：画面に反映しました。保存するには「変更後のHTMLをダウンロード」するかファイルを上書き保存してください。';
+                notifyParentTimetable();
+                if (!silent) {
+                    statusMsg.className = 'status-msg ok';
+                    statusMsg.textContent = '✓ JSON構文チェックOK：画面に反映しました。「更新（GitHubへ直接コミット）」または「変更後のHTMLをダウンロード」で保存できます。';
+                }
+                return true;
             } catch (err) {
                 statusMsg.className = 'status-msg err';
                 statusMsg.textContent = '⚠ JSONエラー: ' + err.message;
+                return false;
             }
         }
 
@@ -5420,16 +5699,337 @@
             applyJsonEdit();
         }
 
+        // クリーンなHTMLテキストを生成（動的DOMやPAT入力値を除外）
+        function buildCleanTimetableHtml(baseHtmlSource) {
+            const formattedJson = JSON.stringify(timetableData, null, 2);
+            if (baseHtmlSource) {
+                const regex = /(<script[^>]*id=["']bus-timetable-data["'][^>]*>)[\s\S]*?(<\/script>)/i;
+                if (regex.test(baseHtmlSource)) {
+                    return baseHtmlSource.replace(regex, `$1\n${formattedJson}\n    $2`);
+                }
+            }
+            const clone = document.documentElement.cloneNode(true);
+            const clearIds = ['stop-tabs', 'table-container', 'status-msg', 'gh-status-msg', 'delay-status-msg'];
+            clearIds.forEach(id => {
+                const el = clone.querySelector('#' + id);
+                if (el) el.innerHTML = '';
+            });
+            const ta = clone.querySelector('#json-textarea');
+            if (ta) ta.textContent = '';
+            const pat = clone.querySelector('#gh-pat');
+            if (pat) pat.removeAttribute('value');
+            const dataEl = clone.querySelector('#bus-timetable-data');
+            if (dataEl) dataEl.textContent = '\n' + formattedJson + '\n    ';
+            return '<!DOCTYPE html>\n' + clone.outerHTML;
+        }
+
         function downloadUpdatedHtml() {
-            applyJsonEdit();
-            const currentHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-            const blob = new Blob([currentHtml], { type: 'text/html;charset=utf-8' });
+            if (!applyJsonEdit(true)) return;
+            const cleanHtml = buildCleanTimetableHtml(null);
+            const blob = new Blob(['\uFEFF' + cleanHtml], { type: 'text/html;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
             a.download = 'timetable.html';
             a.click();
             URL.revokeObjectURL(url);
+        }
+
+        // ============================================================
+        // GitHub REST API 直接コミット機能
+        // ============================================================
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let binary = '';
+            const chunk = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunk) {
+                binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+            }
+            return btoa(binary);
+        }
+
+        function base64ToUtf8(b64) {
+            const cleanB64 = b64.replace(/\s+/g, '');
+            const bin = atob(cleanB64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) {
+                bytes[i] = bin.charCodeAt(i);
+            }
+            return new TextDecoder('utf-8').decode(bytes);
+        }
+
+        function initGitHubSettingsUI() {
+            try {
+                const rawMeta = localStorage.getItem(STORAGE_KEY_GH_META);
+                if (rawMeta) {
+                    const meta = JSON.parse(rawMeta);
+                    if (meta.repo) document.getElementById('gh-repo').value = meta.repo;
+                    if (meta.branch) document.getElementById('gh-branch').value = meta.branch;
+                    if (meta.path) document.getElementById('gh-path').value = meta.path;
+                } else if (location.hostname.endsWith('.github.io')) {
+                    // GitHub Pages URL から owner/repo とファイルパスを自動推測
+                    const owner = location.hostname.replace('.github.io', '');
+                    const parts = location.pathname.split('/').filter(Boolean);
+                    if (parts.length >= 1) {
+                        const repo = parts.length >= 2 ? `${owner}/${parts[0]}` : `${owner}/${owner}.github.io`;
+                        document.getElementById('gh-repo').value = repo;
+                        const filePath = parts.length >= 2 ? parts.slice(1).join('/') : parts[0];
+                        if (filePath && filePath.endsWith('.html')) {
+                            document.getElementById('gh-path').value = filePath;
+                        }
+                    }
+                }
+                const sessPat = sessionStorage.getItem(SESSION_KEY_GH_PAT);
+                if (sessPat) {
+                    document.getElementById('gh-pat').value = sessPat;
+                    document.getElementById('gh-keep-session').checked = true;
+                }
+            } catch (e) {}
+        }
+
+        function saveGitHubRepoMeta() {
+            const repo = (document.getElementById('gh-repo').value || '').trim();
+            const branch = (document.getElementById('gh-branch').value || 'main').trim();
+            const path = (document.getElementById('gh-path').value || 'timetable.html').trim();
+            const msgEl = document.getElementById('gh-status-msg');
+            try {
+                localStorage.setItem(STORAGE_KEY_GH_META, JSON.stringify({ repo, branch, path }));
+                msgEl.className = 'status-msg ok';
+                msgEl.textContent = '✓ リポジトリ設定（PAT除く）を保存しました。';
+            } catch (e) {
+                msgEl.className = 'status-msg err';
+                msgEl.textContent = '保存エラー: ' + e.message;
+            }
+        }
+
+        async function commitTimetableToGitHub() {
+            if (!applyJsonEdit(true)) {
+                alert('JSONエディタに構文エラーがあります。修正してから更新してください。');
+                return;
+            }
+
+            const repo   = (document.getElementById('gh-repo').value || '').trim();
+            const branch = (document.getElementById('gh-branch').value || 'main').trim();
+            const path   = (document.getElementById('gh-path').value || 'timetable.html').trim().replace(/^\/+/, '');
+            const patEl  = document.getElementById('gh-pat');
+            let pat      = (patEl.value || '').trim();
+            const msg    = (document.getElementById('gh-commit-msg').value || 'Update bus timetable').trim();
+            const statusEl = document.getElementById('gh-status-msg');
+
+            if (!repo || !repo.includes('/')) {
+                statusEl.className = 'status-msg err';
+                statusEl.textContent = '⚠ リポジトリを「owner/repo」形式で指定してください。';
+                document.getElementById('gh-repo').focus();
+                return;
+            }
+
+            if (!pat) {
+                const prompted = prompt('GitHub Personal Access Token (PAT) を入力してください：\n（リポジトリの Contents: Read and write 権限が必要です）');
+                if (!prompted || !prompted.trim()) {
+                    statusEl.className = 'status-msg err';
+                    statusEl.textContent = '⚠ 認証用PATが入力されなかったため、更新を中止しました。';
+                    patEl.focus();
+                    return;
+                }
+                pat = prompted.trim();
+                patEl.value = pat;
+            }
+
+            if (document.getElementById('gh-keep-session').checked) {
+                try { sessionStorage.setItem(SESSION_KEY_GH_PAT, pat); } catch (e) {}
+            } else {
+                try { sessionStorage.removeItem(SESSION_KEY_GH_PAT); } catch (e) {}
+            }
+            try { localStorage.setItem(STORAGE_KEY_GH_META, JSON.stringify({ repo, branch, path })); } catch (e) {}
+
+            const btn = document.getElementById('btn-gh-commit');
+            btn.disabled = true;
+            statusEl.className = 'status-msg';
+            statusEl.style.color = '#0284c7';
+            statusEl.textContent = 'GitHub API に接続して現在のファイル状態を取得中...';
+
+            const headers = {
+                'Authorization': `Bearer ${pat}`,
+                'Accept': 'application/vnd.github+json',
+                'X-GitHub-Api-Version': '2022-11-28',
+                'Content-Type': 'application/json'
+            };
+
+            const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+            const apiUrl = `https://api.github.com/repos/${repo}/contents/${encodedPath}`;
+
+            try {
+                let currentSha = null;
+                let existingSourceHtml = null;
+
+                const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
+                if (getRes.ok) {
+                    const getData = await getRes.json();
+                    currentSha = getData.sha;
+                    if (getData.content) {
+                        existingSourceHtml = base64ToUtf8(getData.content);
+                    }
+                } else if (getRes.status === 401 || getRes.status === 403) {
+                    throw new Error(`認証エラー (${getRes.status}): PATの有効期限またはContents書き込み権限をご確認ください`);
+                } else if (getRes.status !== 404) {
+                    throw new Error(`ファイル取得エラー (${getRes.status})`);
+                }
+
+                statusEl.textContent = '新しい時刻表データをコミット中...';
+
+                let updatedHtml = buildCleanTimetableHtml(existingSourceHtml);
+                // 先頭にUTF-8 BOMを保証
+                if (!updatedHtml.startsWith('\uFEFF')) {
+                    updatedHtml = '\uFEFF' + updatedHtml;
+                }
+
+                const payload = {
+                    message: msg,
+                    content: utf8ToBase64(updatedHtml),
+                    branch: branch
+                };
+                if (currentSha) payload.sha = currentSha;
+
+                const putRes = await fetch(apiUrl, {
+                    method: 'PUT',
+                    headers,
+                    body: JSON.stringify(payload)
+                });
+
+                const putData = await putRes.json();
+                if (!putRes.ok) {
+                    throw new Error(putData.message || `コミット失敗 (${putRes.status})`);
+                }
+
+                const commitUrl = (putData.commit && putData.commit.html_url) || '';
+                const shortSha  = (putData.commit && putData.commit.sha) ? putData.commit.sha.slice(0, 7) : '';
+                statusEl.className = 'status-msg ok';
+                statusEl.innerHTML = `✓ 更新完了！コミット <code>${shortSha}</code> を作成しました（数十秒〜1分ほどでGitHub Pagesに反映されます）` +
+                    (commitUrl ? ` <a href="${commitUrl}" target="_blank" style="color:#0284c7;">コミットを確認 ›</a>` : '');
+            } catch (err) {
+                statusEl.className = 'status-msg err';
+                statusEl.textContent = '⚠ GitHub更新エラー: ' + err.message;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // ============================================================
+        // 遅延テスト設定・実行ロジック（index.html 連携）
+        // ============================================================
+        function loadDelayTestConfigUI() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_DELAY_TEST);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        delayTestConfig = {
+                            enabled: !!parsed.enabled,
+                            preset: parsed.preset || 'mixed',
+                            uniformMinutes: typeof parsed.uniformMinutes === 'number' ? parsed.uniformMinutes : 5,
+                            overrides: parsed.overrides || {}
+                        };
+                    }
+                }
+            } catch (e) {}
+            document.getElementById('delay-mode-preset').value = delayTestConfig.preset || 'mixed';
+            document.getElementById('delay-uniform-min').value = delayTestConfig.uniformMinutes ?? 5;
+            onDelayPresetChange(true);
+            updateDelayTestSummaryUI();
+        }
+
+        function onDelayPresetChange(skipSave = false) {
+            const preset = document.getElementById('delay-mode-preset').value;
+            delayTestConfig.preset = preset;
+            document.getElementById('uniform-delay-field').style.display = (preset === 'uniform') ? 'flex' : 'none';
+            if (!skipSave) saveDelayTestConfigOnly();
+        }
+
+        function updateDelayTestSummaryUI() {
+            const badge = document.getElementById('delay-test-badge');
+            const summary = document.getElementById('delay-custom-summary');
+            const ovCount = Object.keys(delayTestConfig.overrides || {}).length;
+            if (badge) {
+                badge.textContent = delayTestConfig.enabled ? 'テスト実行中 (ON)' : 'OFF';
+                badge.className = delayTestConfig.enabled ? 'pill-badge active' : 'pill-badge';
+            }
+            if (summary) {
+                summary.textContent = `個別指定中の便：${ovCount}便`;
+            }
+        }
+
+        function collectDelayConfigFromInputs() {
+            delayTestConfig.preset = document.getElementById('delay-mode-preset').value || 'mixed';
+            const uMin = parseInt(document.getElementById('delay-uniform-min').value, 10);
+            delayTestConfig.uniformMinutes = isNaN(uMin) ? 5 : Math.max(0, Math.min(120, uMin));
+            delayTestConfig.updatedAt = Date.now();
+            return delayTestConfig;
+        }
+
+        function broadcastDelayConfig(cfg) {
+            try {
+                localStorage.setItem(STORAGE_KEY_DELAY_TEST, JSON.stringify(cfg));
+            } catch (e) {}
+            const msg = { type: 'SOKA_BUS_DELAY_TEST_CONFIG', config: cfg };
+            if (window.parent && window.parent !== window) {
+                try { window.parent.postMessage(msg, '*'); } catch (e) {}
+            }
+            if (window.opener && !window.opener.closed) {
+                try { window.opener.postMessage(msg, '*'); } catch (e) {}
+            }
+        }
+
+        function saveDelayTestConfigOnly() {
+            const cfg = collectDelayConfigFromInputs();
+            broadcastDelayConfig(cfg);
+            updateDelayTestSummaryUI();
+        }
+
+        function applyDelayTestOnly() {
+            delayTestConfig.enabled = true;
+            const cfg = collectDelayConfigFromInputs();
+            broadcastDelayConfig(cfg);
+            updateDelayTestSummaryUI();
+            const msgEl = document.getElementById('delay-status-msg');
+            msgEl.className = 'status-msg ok';
+            msgEl.textContent = '✓ 遅延テストを有効化・保存しました（開いている案内画面へ反映されます）。';
+        }
+
+        function runDelayTestFromTimetable(openBoard = true) {
+            delayTestConfig.enabled = true;
+            const cfg = collectDelayConfigFromInputs();
+            broadcastDelayConfig(cfg);
+            updateDelayTestSummaryUI();
+
+            const msgEl = document.getElementById('delay-status-msg');
+            msgEl.className = 'status-msg ok';
+            msgEl.textContent = '✓ 遅延テストを実行しました。案内画面（index.html）で +何分 表示を確認できます。';
+
+            if (openBoard) {
+                const encoded = utf8ToBase64(JSON.stringify(cfg));
+                window.open(`index.html#delayTest=${encodeURIComponent(encoded)}`, '_blank');
+            }
+        }
+
+        function stopDelayTestFromTimetable() {
+            delayTestConfig.enabled = false;
+            const cfg = collectDelayConfigFromInputs();
+            broadcastDelayConfig(cfg);
+            updateDelayTestSummaryUI();
+            const msgEl = document.getElementById('delay-status-msg');
+            msgEl.className = 'status-msg';
+            msgEl.style.color = 'var(--text-sub)';
+            msgEl.textContent = '遅延テストを停止しました。';
+        }
+
+        function clearCustomDelays() {
+            delayTestConfig.overrides = {};
+            saveDelayTestConfigOnly();
+            renderTable();
+            const msgEl = document.getElementById('delay-status-msg');
+            msgEl.className = 'status-msg';
+            msgEl.style.color = 'var(--text-sub)';
+            msgEl.textContent = '個別便のテスト遅延設定をクリアしました。';
         }
 
         window.addEventListener('DOMContentLoaded', initMaintenanceUI);
