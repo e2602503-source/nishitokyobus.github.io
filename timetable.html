@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>西東京バス 時刻表マスターデータ（メンテナンス画面） | 創価大学</title>
+    <title>西東京バス 時刻表データ（API連携・メンテナンス画面） | 創価大学</title>
     <style>
         :root {
             --bg-page: #f8fafc;
@@ -31,7 +31,7 @@
 
         .container {
             width: 100%;
-            max-width: 1080px;
+            max-width: 1240px;
             background: var(--bg-card);
             border: 1px solid var(--border-main);
             border-radius: 12px;
@@ -114,6 +114,7 @@
             background: #f1f5f9;
             padding: 10px 16px;
             border-radius: 8px;
+            flex-wrap: wrap;
         }
 
         .day-btn {
@@ -217,6 +218,11 @@
             background: var(--primary-hover);
         }
 
+        .action-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
         .action-btn.secondary {
             background: #ffffff;
             color: var(--text-sub);
@@ -229,7 +235,7 @@
 
         #json-textarea {
             width: 100%;
-            height: 380px;
+            height: 340px;
             font-family: Consolas, Monaco, "Courier New", monospace;
             font-size: 0.82rem;
             padding: 14px;
@@ -246,15 +252,16 @@
             font-size: 0.82rem;
             margin-top: 8px;
             font-weight: 600;
+            line-height: 1.45;
         }
 
         .status-msg.ok { color: var(--success); }
         .status-msg.err { color: var(--danger); }
 
-        /* GitHub直接更新 & 遅延テストパネル */
+        /* 3パネル同時表示グリッド：GitHub / 公共交通API / 遅延テスト */
         .control-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
             gap: 16px;
             margin-bottom: 24px;
         }
@@ -265,11 +272,15 @@
             padding: 18px 20px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 11px;
         }
         .panel-card.github-card {
             border-color: #cbd5e1;
             background: #f8fafc;
+        }
+        .panel-card.transit-api-card {
+            border-color: #7dd3fc;
+            background: #f0f9ff;
         }
         .panel-card.delay-card {
             border-color: #c4b5fd;
@@ -291,6 +302,7 @@
             border-radius: 12px;
             background: #e2e8f0;
             color: #334155;
+            white-space: nowrap;
         }
         .pill-badge.active {
             background: #7c3aed;
@@ -300,9 +312,13 @@
             background: #0f172a;
             color: #ffffff;
         }
+        .pill-badge.api {
+            background: #0284c7;
+            color: #ffffff;
+        }
         .form-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
             gap: 10px;
         }
         .form-field {
@@ -322,6 +338,7 @@
             padding: 7px 10px;
             font-size: 0.82rem;
             color: var(--text-main);
+            width: 100%;
         }
         .action-btn.purple {
             background: #7c3aed;
@@ -361,27 +378,37 @@
             border-color: #ef4444;
             color: #991b1b;
         }
+        .empty-state-box {
+            border: 2px dashed #cbd5e1;
+            border-radius: 10px;
+            padding: 32px 20px;
+            text-align: center;
+            color: var(--text-muted);
+            background: #f8fafc;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <header class="header">
-            <span class="badge-tag">時刻表マスター管理</span>
-            <h1>西東京バス 時刻表データ（メンテナンス画面）</h1>
-            <p class="sub-desc">本ファイルは、バス運行情報案内システムの時刻表データを管理・保持するファイルです。GitHubリポジトリへの直接更新や、遅延テストの設定・実行が行えます。</p>
+            <span class="badge-tag">API連携 時刻表管理</span>
+            <h1>西東京バス 時刻表データ（API取得・管理画面）</h1>
+            <p class="sub-desc">固定のマスターデータは保持せず、公共交通API（ODPT API等）から時刻表データを取得して表示・管理します。GitHubリポジトリへの直接更新や遅延テストもこの画面から実行できます。</p>
         </header>
 
         <div class="info-box">
-            💡 <strong>運用・メンテナンス方法：</strong><br>
-            ・メイン画面（<code>index.html</code>）は、起動時にこの <code>timetable.html</code> 内の <code>#bus-timetable-data</code> から自動的に最新の時刻表を取得します。<br>
-            ・GitHub Pages で公開している場合は、下の「GitHubリポジトリ直接更新」からトークン（PAT）を入力して直接コミット（上書き）できます。
+            💡 <strong>運用・データ取得の流れ：</strong><br>
+            ・固定の時刻表マスターデータは廃止しています。「2. 公共交通API 時刻表取得」からAPI経由で最新の時刻表を取得すると、下の時刻表・JSON・メイン画面（<code>index.html</code>）へ自動反映されます。<br>
+            ・取得した時刻表は「1. GitHub リポジトリ直接更新」からそのままリポジトリへコミットでき、「3. リアルタイム遅延テスト設定」から各便の遅延テストも行えます。
         </div>
 
         <div class="control-grid">
-            <!-- GitHub REST API 直接更新パネル -->
+            <!-- 1. GitHub REST API 直接更新パネル -->
             <section class="panel-card github-card">
                 <div class="panel-title">
-                    <span>GitHub リポジトリ直接更新</span>
+                    <span>1. GitHub リポジトリ直接更新</span>
                     <span class="pill-badge gh">GitHub REST API</span>
                 </div>
                 <div class="form-grid">
@@ -407,7 +434,7 @@
                 </div>
                 <div class="form-field">
                     <label for="gh-commit-msg">コミットメッセージ</label>
-                    <input type="text" id="gh-commit-msg" value="Update bus timetable via timetable.html" placeholder="コミットメッセージ">
+                    <input type="text" id="gh-commit-msg" value="Update bus timetable from Public Transit API" placeholder="コミットメッセージ">
                 </div>
                 <div class="btn-group" style="flex-wrap:wrap;">
                     <button class="action-btn dark" id="btn-gh-commit" onclick="commitTimetableToGitHub()">更新（GitHubへ直接コミット）</button>
@@ -416,10 +443,59 @@
                 <div id="gh-status-msg" class="status-msg" style="margin-top:2px;"></div>
             </section>
 
-            <!-- 遅延テスト設定・実行パネル -->
+            <!-- 2. 公共交通API 時刻表取得パネル -->
+            <section class="panel-card transit-api-card">
+                <div class="panel-title">
+                    <span>2. 公共交通API 時刻表取得</span>
+                    <span class="pill-badge api" id="transit-api-badge">ODPT API</span>
+                </div>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="api-endpoint">APIエンドポイントURL</label>
+                        <input type="text" id="api-endpoint" value="https://api.odpt.org/api/v4/odpt:BusstopPoleTimetable" placeholder="https://api.odpt.org/api/v4/odpt:BusstopPoleTimetable">
+                    </div>
+                    <div class="form-field">
+                        <label for="api-operator">事業者ID (odpt:operator)</label>
+                        <input type="text" id="api-operator" value="odpt.Operator:NishiTokyoBus" placeholder="odpt.Operator:NishiTokyoBus">
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="api-stop-query">バス停名 / 標柱ID (カンマ区切り可)</label>
+                        <input type="text" id="api-stop-query" value="創価大学,八王子駅北口,京王八王子駅" placeholder="例: 創価大学,八王子駅北口">
+                    </div>
+                    <div class="form-field">
+                        <label for="api-merge-mode">取得データの反映方法</label>
+                        <select id="api-merge-mode">
+                            <option value="replace">API取得データで全置換（推奨）</option>
+                            <option value="merge">既存データにマージ（停留所ごとに追加/更新）</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label for="api-token">公共交通API アクセストークン (acl:consumerKey) ※コードに保存されません</label>
+                    <input type="password" id="api-token" placeholder="ODPT アクセストークンを入力..." autocomplete="off">
+                    <div style="display:flex; flex-direction:column; gap:4px; margin-top:3px;">
+                        <label style="display:flex; align-items:center; gap:6px; font-weight:500; color:var(--text-muted); cursor:pointer;">
+                            <input type="checkbox" id="api-keep-session"> このタブを閉じるまでトークンを一時保持する（sessionStorage）
+                        </label>
+                        <label style="display:flex; align-items:center; gap:6px; font-weight:500; color:var(--text-muted); cursor:pointer;">
+                            <input type="checkbox" id="api-auto-fetch"> ページ読み込み時にAPIから自動取得する（トークン保持時）
+                        </label>
+                    </div>
+                </div>
+                <div class="btn-group" style="flex-wrap:wrap;">
+                    <button class="action-btn" id="btn-api-fetch" onclick="fetchTimetableFromPublicTransitApi()">APIから時刻表を取得・反映</button>
+                    <button class="action-btn secondary" onclick="saveTransitApiMeta()">API設定を保存</button>
+                    <button class="action-btn secondary" onclick="clearCachedTimetable()">取得キャッシュ削除</button>
+                </div>
+                <div id="api-status-msg" class="status-msg" style="margin-top:2px;"></div>
+            </section>
+
+            <!-- 3. 遅延テスト設定・実行パネル -->
             <section class="panel-card delay-card">
                 <div class="panel-title">
-                    <span>リアルタイム遅延テスト設定</span>
+                    <span>3. リアルタイム遅延テスト設定</span>
                     <span class="pill-badge" id="delay-test-badge">OFF</span>
                 </div>
                 <div style="font-size:0.78rem; color:var(--text-sub); line-height:1.45;">
@@ -466,8 +542,8 @@
         <section class="editor-section">
             <div class="editor-header">
                 <div>
-                    <div class="editor-title">時刻表JSONマスターエディタ</div>
-                    <div style="font-size:0.75rem; color:var(--text-muted);">直接JSONを編集して「構文チェック & 反映」を押すことで、テーブルおよびデータが更新されます。</div>
+                    <div class="editor-title">API取得済み 時刻表JSONビューア / エディタ</div>
+                    <div style="font-size:0.75rem; color:var(--text-muted);">公共交通APIから取得・変換されたJSONデータです。必要に応じて調整し、「構文チェック & 反映」または「GitHubへ直接更新」が行えます。</div>
                 </div>
                 <div class="btn-group" style="flex-wrap:wrap;">
                     <button class="action-btn" onclick="applyJsonEdit()">構文チェック & 反映</button>
@@ -482,5019 +558,60 @@
     </div>
 
     <!-- ============================================================ -->
-    <!-- 時刻表マスターデータ定義（JSON形式：メイン画面から直接抽出・パース） -->
+    <!-- API取得データ格納コンテナ（初期値は空配列：マスターデータ廃止） -->
     <!-- ============================================================ -->
-    <script id="bus-timetable-data" type="application/json">
-[
-  {
-    "stop_name": "創価大正門東京富士美術館",
-    "direction": "JR・京王八王子駅／拝島駅方面",
-    "routes": [
-      {
-        "route_id": "ひ02",
-        "via": "ひよどり山トンネル経由",
-        "destination": "JR・京王八王子駅行"
-      },
-      {
-        "route_id": "16号01",
-        "via": "八日町経由",
-        "destination": "JR・京王八王子駅行"
-      },
-      {
-        "route_id": "直通",
-        "via": "ひよどり山トンネル経由",
-        "destination": "JR八王子駅行（途中ノンストップ）"
-      },
-      {
-        "route_id": "高月03",
-        "via": "高月・純心女子学園経由",
-        "destination": "拝島駅行"
-      }
-    ],
-    "schedules": [
-      {
-        "day_type": "weekday",
-        "departures": [
-          {
-            "time": "08:01",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "08:15",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "08:33",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "08:58",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "10:03",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "11:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "11:13",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "11:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "11:45",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "12:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "12:23",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "12:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "12:45",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "13:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "13:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "13:43",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "13:45",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "14:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "14:18",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "14:35",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "14:45",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "14:53",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "14:58",
-            "route_id": "直通",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR八王子駅行（途中ノンストップ）"
-          },
-          {
-            "time": "15:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "15:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "15:45",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "16:03",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "16:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "16:20",
-            "route_id": "直通",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR八王子駅行（途中ノンストップ）"
-          },
-          {
-            "time": "16:27",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "16:28",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "16:34",
-            "route_id": "直通",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR八王子駅行（途中ノンストップ）"
-          },
-          {
-            "time": "16:40",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "16:50",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "17:00",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "17:10",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "17:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "17:30",
-            "route_id": "直通",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR八王子駅行（途中ノンストップ）"
-          },
-          {
-            "time": "17:40",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "17:48",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "17:50",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "18:00",
-            "route_id": "直通",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR八王子駅行（途中ノンストップ）"
-          },
-          {
-            "time": "18:10",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "18:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "18:30",
-            "route_id": "直通",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR八王子駅行（途中ノンストップ）"
-          },
-          {
-            "time": "18:33",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "18:40",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "19:00",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "19:07",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "19:18",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "19:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "19:40",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "20:07",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "20:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "20:38",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "20:46",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "20:56",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "21:06",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "21:45",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "21:56",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          }
-        ]
-      },
-      {
-        "day_type": "saturday",
-        "departures": [
-          {
-            "time": "08:15",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "08:48",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "10:03",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "10:55",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "11:13",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "11:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "11:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "12:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "12:23",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "12:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "13:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "13:38",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "13:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "14:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "14:38",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "14:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "15:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "15:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "15:58",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "16:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "16:43",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "16:58",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "17:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "17:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "17:33",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "17:45",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "18:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "18:13",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "18:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "18:45",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "19:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "19:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "19:28",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "19:45",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "20:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "20:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "20:38",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "20:45",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "21:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "21:25",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "JR・京王八王子駅行"
-          }
-        ]
-      },
-      {
-        "day_type": "sunday_holiday",
-        "departures": [
-          {
-            "time": "08:15",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "08:48",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "10:03",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "10:55",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "11:13",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "11:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "11:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "12:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "12:23",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "12:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "13:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "13:38",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "13:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "14:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "14:38",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "14:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "15:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "15:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "15:58",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "16:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "16:43",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "16:58",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "17:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "17:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "17:33",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "17:45",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "18:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "18:13",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "18:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "18:45",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "19:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "19:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "19:28",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "19:45",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "20:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "20:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "20:38",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "20:45",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "21:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "JR・京王八王子駅行"
-          },
-          {
-            "time": "21:25",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "JR・京王八王子駅行"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "stop_name": "創価大学創大門",
-    "direction": "八王子駅北口方面",
-    "routes": [
-      {
-        "route_id": "16号06",
-        "via": "八日町経由",
-        "destination": "ＪＲ・京王八王子駅ゆき"
-      },
-      {
-        "route_id": "ひ04",
-        "via": "ひよどり山トンネル経由",
-        "destination": "ＪＲ・京王八王子駅ゆき"
-      }
-    ],
-    "schedules": [
-      {
-        "day_type": "weekday",
-        "departures": [
-          {
-            "time": "05:54",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "06:14",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "06:38",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "06:58",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "07:19",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "07:25",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "07:32",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "07:44",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "07:57",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "08:13",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "08:19",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "08:29",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "08:30",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "08:40",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "08:50",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "08:51",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "09:04",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "09:11",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "09:19",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "09:29",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "09:39",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "09:49",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "09:49",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "10:09",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "10:09",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "10:26",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "10:29",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "10:40",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "10:46",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "11:06",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "11:26",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "11:39",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "11:46",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "12:06",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "12:26",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "12:46",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "13:06",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "13:26",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "13:46",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "14:06",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "14:26",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "14:46",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "15:06",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "15:26",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "15:46",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "16:06",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "16:29",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "16:49",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "16:55",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "17:09",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "17:25",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "17:39",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "17:49",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "18:09",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "18:25",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "18:39",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "18:49",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "19:08",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "19:25",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "19:38",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "19:48",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "20:08",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "20:28",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "20:48",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "21:06",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "21:26",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "21:46",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          },
-          {
-            "time": "22:26",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅ゆき"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "stop_name": "創価大学栄光門",
-    "direction": "ＪＲ・京王八王子駅行",
-    "routes": [
-      {
-        "route_id": "16号06",
-        "via": "八日町経由",
-        "destination": "ＪＲ・京王八王子駅行"
-      },
-      {
-        "route_id": "ひ04",
-        "via": "ひよどり山トンネル経由",
-        "destination": "ＪＲ・京王八王子駅行"
-      }
-    ],
-    "schedules": [
-      {
-        "day_type": "weekday",
-        "departures": [
-          {
-            "time": "05:58",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "06:18",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "06:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "07:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "07:26",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "07:32",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "07:39",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "07:51",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "08:06",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "08:22",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "08:26",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "08:36",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "08:39",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "08:49",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "08:58",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "08:59",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "09:11",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "09:18",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "09:26",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "09:36",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "09:46",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "09:56",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "09:56",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "10:16",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "10:16",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "10:33",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "10:36",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "10:47",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "10:53",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "11:13",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "11:33",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "11:46",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "11:53",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "12:13",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "12:33",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "12:53",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "13:13",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "13:33",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "13:53",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "14:13",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "14:33",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "14:53",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "15:13",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "15:33",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "15:53",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "16:13",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "16:38",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "16:58",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "17:02",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "17:18",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "17:32",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "17:48",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "17:58",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "18:18",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "18:32",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "18:47",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "18:57",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "19:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "19:32",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "19:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "19:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "20:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "20:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "20:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "21:13",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "21:33",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "21:53",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          }
-        ]
-      },
-      {
-        "day_type": "saturday",
-        "departures": [
-          {
-            "time": "06:00",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "06:20",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "06:40",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "07:00",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "07:18",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "07:30",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "07:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "08:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "08:26",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "08:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "08:41",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "08:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "08:58",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "09:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "09:18",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "09:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "09:36",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "09:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "09:58",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "10:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "10:18",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "10:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "10:38",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "10:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "11:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "11:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "11:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "12:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "12:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "12:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "13:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "13:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "13:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "14:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "14:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "14:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "15:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "15:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "15:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "16:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "16:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "16:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "17:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "17:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "17:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "18:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "18:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "18:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "19:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "19:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "19:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "20:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "20:34",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "20:54",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "21:14",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "21:34",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "21:54",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          }
-        ]
-      },
-      {
-        "day_type": "sunday_holiday",
-        "departures": [
-          {
-            "time": "06:00",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "06:20",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "06:40",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "07:00",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "07:18",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "07:30",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "07:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "08:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "08:26",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "08:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "08:41",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "08:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "08:58",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "09:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "09:18",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "09:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "09:36",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "09:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "09:58",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "10:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "10:18",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "10:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "10:38",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "10:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "11:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "11:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "11:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "12:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "12:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "12:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "13:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "13:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "13:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "14:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "14:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "14:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "15:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "15:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "15:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "16:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "16:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "16:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "17:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "17:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "17:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "18:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "18:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "18:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "19:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "19:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "19:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "20:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "20:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "20:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "21:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "21:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "22:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "stop_name": "八王子駅北口",
-    "direction": "創価大学・富士美術館方面",
-    "routes": [
-      {
-        "route_id": "16号06",
-        "via": "八日町経由",
-        "destination": "創価大学循環"
-      },
-      {
-        "route_id": "16号01",
-        "via": "八日町経由",
-        "destination": "富士美術館行"
-      },
-      {
-        "route_id": "ひ04",
-        "via": "ひよどり山トンネル経由",
-        "destination": "創価大学循環⑭"
-      },
-      {
-        "route_id": "ひ02",
-        "via": "ひよどり山トンネル経由",
-        "destination": "富士美術館⑭"
-      },
-      {
-        "route_id": "急行",
-        "via": "ひよどり山トンネル経由",
-        "destination": "創価大学栄光門⑭"
-      },
-      {
-        "route_id": "直通",
-        "via": "ひよどり山トンネル経由",
-        "destination": "富士美術館⑭"
-      }
-    ],
-    "schedules": [
-      {
-        "day_type": "weekday",
-        "departures": [
-          {
-            "time": "06:17",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "06:35",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "06:56",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "07:09",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "07:09",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "07:21",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "07:32",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "07:48",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:03",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "08:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:11",
-            "route_id": "急行",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学栄光門⑭",
-            "type": "急行"
-          },
-          {
-            "time": "08:13",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "08:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:20",
-            "route_id": "急行",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学栄光門⑭",
-            "type": "急行"
-          },
-          {
-            "time": "08:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:26",
-            "route_id": "急行",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学栄光門⑭",
-            "type": "急行"
-          },
-          {
-            "time": "08:32",
-            "route_id": "急行",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学栄光門⑭",
-            "type": "急行"
-          },
-          {
-            "time": "08:35",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "08:40",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:45",
-            "route_id": "直通",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "直通"
-          },
-          {
-            "time": "08:55",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "08:55",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "09:13",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "09:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "09:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "09:33",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "09:42",
-            "route_id": "直通",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "直通"
-          },
-          {
-            "time": "09:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "09:52",
-            "route_id": "急行",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学栄光門⑭",
-            "type": "急行"
-          },
-          {
-            "time": "09:53",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "10:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "10:03",
-            "route_id": "急行",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学栄光門⑭",
-            "type": "急行"
-          },
-          {
-            "time": "10:11",
-            "route_id": "急行",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学栄光門⑭",
-            "type": "急行"
-          },
-          {
-            "time": "10:13",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "10:21",
-            "route_id": "直通",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "直通"
-          },
-          {
-            "time": "10:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "10:24",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "10:37",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "10:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "11:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "11:17",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "11:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "11:23",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "11:37",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "11:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "11:59",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "12:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "12:17",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "12:22",
-            "route_id": "急行",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学栄光門⑭",
-            "type": "急行"
-          },
-          {
-            "time": "12:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "12:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "13:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "13:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "13:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "14:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "14:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "14:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "15:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "15:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "15:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "16:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "16:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "16:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "17:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "17:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "17:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "18:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "18:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "18:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "19:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "19:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "19:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "20:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "20:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "20:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "21:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "21:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "22:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          }
-        ]
-      },
-      {
-        "day_type": "saturday",
-        "departures": [
-          {
-            "time": "06:30",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "07:00",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "07:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "07:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:03",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "08:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:18",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "08:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:35",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "08:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:55",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "09:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "09:13",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "09:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "09:35",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "09:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "09:55",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "10:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "10:15",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "10:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "10:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "10:55",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "11:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "11:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "11:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "11:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "11:55",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "12:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "12:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "12:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "12:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "13:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "13:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "13:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "14:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "14:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "14:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "15:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "15:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "15:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "16:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "16:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "16:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "17:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "17:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "17:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "18:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "18:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "18:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "19:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "19:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "19:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "20:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "20:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "20:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "21:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "21:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "22:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "22:25",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "富士美術館行"
-          }
-        ]
-      },
-      {
-        "day_type": "sunday_holiday",
-        "departures": [
-          {
-            "time": "06:30",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "07:00",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "07:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "07:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:03",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "08:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:18",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "08:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:35",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "08:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:55",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "09:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "09:13",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "09:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "09:35",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "09:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "09:55",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "10:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "10:15",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "10:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "10:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "10:55",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "11:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "11:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "11:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "11:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "11:55",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "12:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "12:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "12:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "12:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "13:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "13:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "13:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "14:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "14:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "14:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "15:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "15:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "15:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "16:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "16:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "16:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "17:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "17:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "17:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "18:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "18:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "18:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "19:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "19:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "19:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "20:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "20:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "20:45",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "21:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "21:25",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "22:05",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "22:25",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "富士美術館行"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "stop_name": "京王八王子駅",
-    "direction": "創価大学・富士美術館方面",
-    "routes": [
-      {
-        "route_id": "16号06",
-        "via": "八日町経由",
-        "destination": "創価大学循環"
-      },
-      {
-        "route_id": "16号01",
-        "via": "八日町経由",
-        "destination": "富士美術館行"
-      },
-      {
-        "route_id": "ひ04",
-        "via": "ひよどり山トンネル経由",
-        "destination": "創価大学循環⑭"
-      },
-      {
-        "route_id": "ひ02",
-        "via": "ひよどり山トンネル経由",
-        "destination": "富士美術館⑭"
-      },
-      {
-        "route_id": "急行",
-        "via": "ひよどり山トンネル経由",
-        "destination": "創価大学栄光門⑭"
-      },
-      {
-        "route_id": "直通",
-        "via": "ひよどり山トンネル経由",
-        "destination": "富士美術館⑭"
-      }
-    ],
-    "schedules": [
-      {
-        "day_type": "weekday",
-        "departures": [
-          {
-            "time": "06:15",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "06:33",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "06:54",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "07:07",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "07:07",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "07:19",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "07:30",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "07:46",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:01",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "08:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:09",
-            "route_id": "急行",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学栄光門⑭",
-            "type": "急行"
-          },
-          {
-            "time": "08:11",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "08:13",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:18",
-            "route_id": "急行",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学栄光門⑭",
-            "type": "急行"
-          },
-          {
-            "time": "08:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:24",
-            "route_id": "急行",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学栄光門⑭",
-            "type": "急行"
-          },
-          {
-            "time": "08:30",
-            "route_id": "急行",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学栄光門⑭",
-            "type": "急行"
-          },
-          {
-            "time": "08:33",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "08:38",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:43",
-            "route_id": "直通",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "直通"
-          },
-          {
-            "time": "08:53",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "08:53",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "09:11",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "09:13",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "09:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "09:31",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "09:40",
-            "route_id": "直通",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "直通"
-          },
-          {
-            "time": "09:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "09:50",
-            "route_id": "急行",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学栄光門⑭",
-            "type": "急行"
-          },
-          {
-            "time": "09:51",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "10:01",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "10:01",
-            "route_id": "急行",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学栄光門⑭",
-            "type": "急行"
-          },
-          {
-            "time": "10:09",
-            "route_id": "急行",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学栄光門⑭",
-            "type": "急行"
-          },
-          {
-            "time": "10:11",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "10:19",
-            "route_id": "直通",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "直通"
-          },
-          {
-            "time": "10:21",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "10:22",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "10:35",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "10:41",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "11:01",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "11:15",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "11:21",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "11:21",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "11:35",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "11:41",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "11:57",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "12:01",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "12:15",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "12:20",
-            "route_id": "急行",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学栄光門⑭",
-            "type": "急行"
-          },
-          {
-            "time": "12:21",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "12:41",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "13:01",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "13:21",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "13:41",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "14:01",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "14:21",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "14:41",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "15:01",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "15:21",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "15:41",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "16:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "16:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "16:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "17:13",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "17:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "17:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "18:13",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "18:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "18:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "19:13",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "19:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "19:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "20:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "20:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "20:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "21:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "21:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "22:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          }
-        ]
-      },
-      {
-        "day_type": "saturday",
-        "departures": [
-          {
-            "time": "06:28",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "06:58",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "07:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "07:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:01",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "08:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:16",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "08:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:33",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "08:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:53",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "09:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "09:11",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "09:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "09:33",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "09:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "09:53",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "10:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "10:13",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "10:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "10:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "10:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "11:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "11:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "11:23",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "11:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "11:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "12:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "12:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "12:23",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "12:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "13:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "13:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "13:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "14:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "14:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "14:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "15:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "15:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "15:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "16:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "16:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "16:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "17:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "17:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "17:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "18:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "18:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "18:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "19:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "19:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "19:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "20:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "20:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "20:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "21:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "21:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "22:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "22:23",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "富士美術館行"
-          }
-        ]
-      },
-      {
-        "day_type": "sunday_holiday",
-        "departures": [
-          {
-            "time": "06:28",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "06:58",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "07:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "07:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:01",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "08:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:16",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "08:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:33",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "08:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "08:53",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "09:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "09:11",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "09:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "09:33",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "09:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "09:53",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "10:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "10:13",
-            "route_id": "ひ04",
-            "via": "ひよどり山トンネル経由",
-            "destination": "創価大学循環⑭",
-            "type": "各停"
-          },
-          {
-            "time": "10:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "10:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "10:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "11:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "11:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "11:23",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "11:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "11:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "12:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "12:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "12:23",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "富士美術館⑭",
-            "type": "各停"
-          },
-          {
-            "time": "12:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "13:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "13:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "13:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "14:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "14:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "14:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "15:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "15:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "15:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "16:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "16:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "16:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "17:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "17:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "17:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "18:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "18:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "18:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "19:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "19:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "19:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "20:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "20:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "20:43",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "21:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "21:23",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "22:03",
-            "route_id": "16号06",
-            "via": "八日町経由",
-            "destination": "創価大学循環"
-          },
-          {
-            "time": "22:23",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "富士美術館行"
-          }
-        ]
-      }
-    ]
-  }
-]
-    </script>
+    <script id="bus-timetable-data" type="application/json">[]</script>
 
     <!-- ============================================================ -->
-    <!-- ObjectScript・iframe連携用 グローバル変数エクスポート -->
+    <!-- メイン画面（index.html）連携・API取得・GitHub更新・遅延テスト -->
     <!-- ============================================================ -->
     <script>
-        try {
-            window.BUS_TIMETABLE_DATA = JSON.parse(document.getElementById('bus-timetable-data').textContent);
-        } catch (e) {
-            console.error('時刻表JSONのパースに失敗しました:', e);
-        }
+        const STORAGE_KEY_GH_META    = 'soka_bus_gh_repo_meta_v1';
+        const SESSION_KEY_GH_PAT     = 'soka_bus_gh_pat_session_v1';
+        const STORAGE_KEY_API_META   = 'soka_bus_transit_api_meta_v1';
+        const SESSION_KEY_API_TOKEN  = 'soka_bus_transit_api_token_v1';
+        const STORAGE_KEY_API_CACHE  = 'soka_bus_api_timetable_cache_v1';
+        const STORAGE_KEY_DELAY_TEST = 'soka_bus_delay_test_config_v1';
 
-        // Object Script / iframe 連携：親ウィンドウ（index.html）へ時刻表データを送信（file:// 環境でも動作）
+        let currentStopIndex = 0;
+        let currentDayType = 'weekday';
+        let timetableData = [];
+
+        // 初期データの読み込み（埋め込みJSONまたはAPI取得キャッシュ）
+        function loadInitialTimetableData() {
+            let embedded = [];
+            try {
+                const raw = document.getElementById('bus-timetable-data').textContent.trim();
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        embedded = parsed;
+                    }
+                }
+            } catch (e) {
+                console.warn('埋め込みJSONの読み込みをスキップ:', e);
+            }
+
+            if (embedded.length > 0) {
+                timetableData = embedded;
+            } else {
+                try {
+                    const cached = localStorage.getItem(STORAGE_KEY_API_CACHE);
+                    if (cached) {
+                        const parsedCache = JSON.parse(cached);
+                        if (Array.isArray(parsedCache)) {
+                            timetableData = parsedCache;
+                        }
+                    }
+                } catch (e) {}
+            }
+            window.BUS_TIMETABLE_DATA = timetableData;
+        }
+        loadInitialTimetableData();
+
+        // 親ウィンドウ（index.html）へ時刻表データを送信（file:// / iframe 環境対応）
         function notifyParentTimetable() {
-            if (window.parent && window.parent !== window && window.BUS_TIMETABLE_DATA) {
+            if (window.parent && window.parent !== window && Array.isArray(window.BUS_TIMETABLE_DATA)) {
                 try {
                     window.parent.postMessage({
                         type: 'SOKA_BUS_TIMETABLE_DATA',
@@ -5513,35 +630,41 @@
             }
         });
 
-        // メンテナンス画面用 表示・編集ロジック
-        const STORAGE_KEY_GH_META    = 'soka_bus_gh_repo_meta_v1';
-        const SESSION_KEY_GH_PAT     = 'soka_bus_gh_pat_session_v1';
-        const STORAGE_KEY_DELAY_TEST = 'soka_bus_delay_test_config_v1';
-
-        let currentStopIndex = 0;
-        let currentDayType = 'weekday';
-        let timetableData = window.BUS_TIMETABLE_DATA || [];
-
         let delayTestConfig = {
             enabled: false,
             preset: 'mixed',
             uniformMinutes: 5,
-            overrides: {} // key: `${stopName}|${time}|${routeId}` -> number(秒) or "CANCELED"
+            overrides: {}
         };
 
         function initMaintenanceUI() {
             document.getElementById('json-textarea').value = JSON.stringify(timetableData, null, 2);
             initGitHubSettingsUI();
+            initTransitApiSettingsUI();
             loadDelayTestConfigUI();
             renderStopTabs();
             renderTable();
+
+            // 自動取得が有効でトークンがある場合は起動時にAPIから取得
+            const autoFetch = document.getElementById('api-auto-fetch').checked;
+            const token = (document.getElementById('api-token').value || '').trim();
+            if (autoFetch && token) {
+                fetchTimetableFromPublicTransitApi();
+            }
         }
 
         function renderStopTabs() {
             const tabsContainer = document.getElementById('stop-tabs');
+            if (!timetableData || timetableData.length === 0) {
+                tabsContainer.innerHTML = '';
+                return;
+            }
+            if (currentStopIndex >= timetableData.length) {
+                currentStopIndex = 0;
+            }
             tabsContainer.innerHTML = timetableData.map((stop, idx) => `
                 <button class="tab-btn ${idx === currentStopIndex ? 'active' : ''}" onclick="switchStop(${idx})">
-                    ${stop.stop_name}
+                    ${escapeHtml(stop.stop_name)}
                 </button>
             `).join('');
         }
@@ -5576,10 +699,27 @@
             renderTable();
         }
 
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
         function renderTable() {
             const container = document.getElementById('table-container');
             if (!timetableData || timetableData.length === 0) {
-                container.innerHTML = '<p style="color:var(--text-muted); padding:20px;">データがありません。</p>';
+                container.innerHTML = `
+                    <div class="empty-state-box">
+                        <div style="font-size:1rem; font-weight:700; color:var(--text-main); margin-bottom:6px;">
+                            現在、時刻表データは読み込まれていません（マスターデータなし）
+                        </div>
+                        <div>
+                            上の <strong>「2. 公共交通API 時刻表取得」</strong> にアクセストークンを入力して <strong>「APIから時刻表を取得・反映」</strong> を押すと、APIから各便の時刻・系統・経由・行先を取得してここに表示します。
+                        </div>
+                    </div>
+                `;
                 return;
             }
 
@@ -5587,13 +727,13 @@
             const schedule = (stop.schedules || []).find(s => s.day_type === currentDayType);
 
             if (!schedule || !schedule.departures || schedule.departures.length === 0) {
-                container.innerHTML = `<p style="color:var(--text-muted); padding:20px;">【${stop.stop_name}】には「${getDayName(currentDayType)}」の登録データがありません。</p>`;
+                container.innerHTML = `<p style="color:var(--text-muted); padding:20px;">【${escapeHtml(stop.stop_name)}】には「${getDayName(currentDayType)}」のAPI取得データがありません。</p>`;
                 return;
             }
 
             let html = `
                 <div style="margin-bottom:10px; font-size:0.85rem; color:var(--text-sub);">
-                    <strong>${stop.stop_name}</strong>（${stop.direction}）- 登録便数：<strong>${schedule.departures.length}便</strong>
+                    <strong>${escapeHtml(stop.stop_name)}</strong>（${escapeHtml(stop.direction || '方面情報なし')}）- 取得便数：<strong>${schedule.departures.length}便</strong>
                 </div>
                 <table class="timetable-table">
                     <thead>
@@ -5645,11 +785,11 @@
                 html += `
                     <tr>
                         <td>${i + 1}</td>
-                        <td class="time-cell">${dep.time}</td>
-                        <td><span class="route-pill">${dep.route_id}</span></td>
-                        <td>${dep.via || '-'}</td>
-                        <td><strong>${dep.destination}</strong></td>
-                        <td>${dep.type || '-'}</td>
+                        <td class="time-cell">${escapeHtml(dep.time)}</td>
+                        <td><span class="route-pill">${escapeHtml(dep.route_id)}</span></td>
+                        <td>${escapeHtml(dep.via || '-')}</td>
+                        <td><strong>${escapeHtml(dep.destination)}</strong></td>
+                        <td>${escapeHtml(dep.type || '-')}</td>
                         <td>
                             <select class="${cls}" onchange="onRowDelayChange('${escapedKey}', this.value)">
                                 ${optionsHtml}
@@ -5670,21 +810,32 @@
             return type;
         }
 
+        function syncTimetableState(newData, saveCache = true) {
+            timetableData = newData;
+            window.BUS_TIMETABLE_DATA = newData;
+            const formatted = JSON.stringify(newData, null, 2);
+            document.getElementById('bus-timetable-data').textContent = formatted;
+            document.getElementById('json-textarea').value = formatted;
+            if (saveCache) {
+                try {
+                    localStorage.setItem(STORAGE_KEY_API_CACHE, formatted);
+                } catch (e) {}
+            }
+            renderStopTabs();
+            renderTable();
+            notifyParentTimetable();
+        }
+
         function applyJsonEdit(silent = false) {
             const statusMsg = document.getElementById('status-msg');
             try {
                 const text = document.getElementById('json-textarea').value;
                 const parsed = JSON.parse(text);
                 if (!Array.isArray(parsed)) throw new Error('ルート要素は配列である必要があります。');
-                timetableData = parsed;
-                window.BUS_TIMETABLE_DATA = parsed;
-                document.getElementById('bus-timetable-data').textContent = JSON.stringify(parsed, null, 2);
-                renderStopTabs();
-                renderTable();
-                notifyParentTimetable();
+                syncTimetableState(parsed, true);
                 if (!silent) {
                     statusMsg.className = 'status-msg ok';
-                    statusMsg.textContent = '✓ JSON構文チェックOK：画面に反映しました。「更新（GitHubへ直接コミット）」または「変更後のHTMLをダウンロード」で保存できます。';
+                    statusMsg.textContent = '✓ JSON構文チェックOK：画面およびローカルキャッシュに反映しました。';
                 }
                 return true;
             } catch (err) {
@@ -5695,11 +846,356 @@
         }
 
         function resetJson() {
-            document.getElementById('json-textarea').value = JSON.stringify(window.BUS_TIMETABLE_DATA, null, 2);
+            document.getElementById('json-textarea').value = JSON.stringify(window.BUS_TIMETABLE_DATA || [], null, 2);
             applyJsonEdit();
         }
 
-        // クリーンなHTMLテキストを生成（動的DOMやPAT入力値を除外）
+        function clearCachedTimetable() {
+            try { localStorage.removeItem(STORAGE_KEY_API_CACHE); } catch (e) {}
+            syncTimetableState([], false);
+            const apiMsg = document.getElementById('api-status-msg');
+            apiMsg.className = 'status-msg';
+            apiMsg.style.color = 'var(--text-sub)';
+            apiMsg.textContent = 'ローカルにキャッシュされていた時刻表データをクリアしました。';
+        }
+
+        // ============================================================
+        // 公共交通API（ODPT API v4 / JSON API）時刻表取得・変換ロジック
+        // ============================================================
+        function initTransitApiSettingsUI() {
+            try {
+                const rawMeta = localStorage.getItem(STORAGE_KEY_API_META);
+                if (rawMeta) {
+                    const meta = JSON.parse(rawMeta);
+                    if (meta.endpoint) document.getElementById('api-endpoint').value = meta.endpoint;
+                    if (meta.operator) document.getElementById('api-operator').value = meta.operator;
+                    if (meta.stopQuery !== undefined) document.getElementById('api-stop-query').value = meta.stopQuery;
+                    if (meta.mergeMode) document.getElementById('api-merge-mode').value = meta.mergeMode;
+                    if (meta.autoFetch) document.getElementById('api-auto-fetch').checked = true;
+                }
+                const sessToken = sessionStorage.getItem(SESSION_KEY_API_TOKEN);
+                if (sessToken) {
+                    document.getElementById('api-token').value = sessToken;
+                    document.getElementById('api-keep-session').checked = true;
+                }
+            } catch (e) {}
+        }
+
+        function saveTransitApiMeta() {
+            const endpoint  = (document.getElementById('api-endpoint').value || '').trim();
+            const operator  = (document.getElementById('api-operator').value || '').trim();
+            const stopQuery = (document.getElementById('api-stop-query').value || '').trim();
+            const mergeMode = document.getElementById('api-merge-mode').value || 'replace';
+            const autoFetch = document.getElementById('api-auto-fetch').checked;
+            const statusEl  = document.getElementById('api-status-msg');
+
+            try {
+                localStorage.setItem(STORAGE_KEY_API_META, JSON.stringify({
+                    endpoint, operator, stopQuery, mergeMode, autoFetch
+                }));
+                statusEl.className = 'status-msg ok';
+                statusEl.textContent = '✓ 公共交通API設定（トークン除く）を保存しました。';
+            } catch (e) {
+                statusEl.className = 'status-msg err';
+                statusEl.textContent = '保存エラー: ' + e.message;
+            }
+        }
+
+        function mapOdptCalendarToDayType(calendarUrn) {
+            const c = String(calendarUrn || '').toLowerCase();
+            if (c.includes('saturday')) return 'saturday';
+            if (c.includes('sunday') || c.includes('holiday')) return 'sunday_holiday';
+            return 'weekday';
+        }
+
+        function extractShortLabelFromUrn(urn) {
+            if (!urn) return '';
+            const str = String(urn);
+            const parts = str.split(':');
+            const body = parts.length > 1 ? parts[1] : str;
+            const segs = body.split('.');
+            return segs.length >= 2 ? segs[1] : body;
+        }
+
+        // ODPT APIの応答配列を、本システムの時刻表フォーマットへ変換
+        function convertApiPayloadToTimetable(rawPayload, stopQueryList, poleTitleMap, routeInfoMap) {
+            if (!Array.isArray(rawPayload)) {
+                if (rawPayload && Array.isArray(rawPayload.data)) {
+                    rawPayload = rawPayload.data;
+                } else {
+                    throw new Error('APIレスポンスが配列形式ではありません。');
+                }
+            }
+
+            // すでに本システム形式（stop_name + schedules を持つ配列）の場合はそのまま正規化
+            if (rawPayload.length > 0 && rawPayload[0].stop_name && Array.isArray(rawPayload[0].schedules)) {
+                return rawPayload;
+            }
+
+            const stopsMap = new Map();
+
+            rawPayload.forEach(item => {
+                const poleUrn = item['odpt:busstopPole'] || '';
+                const rawTitle = item['dc:title'] || poleTitleMap.get(poleUrn) || extractShortLabelFromUrn(poleUrn) || '名称未設定バス停';
+                const stopName = String(rawTitle).trim();
+
+                // バス停名・標柱IDフィルタが指定されている場合は一致するものだけ抽出
+                if (stopQueryList.length > 0) {
+                    const matched = stopQueryList.some(q =>
+                        stopName.includes(q) || poleUrn.includes(q)
+                    );
+                    if (!matched) return;
+                }
+
+                const dayType = mapOdptCalendarToDayType(item['odpt:calendar']);
+                const objects = item['odpt:busstopPoleTimetableObject'] || [];
+                if (!Array.isArray(objects) || objects.length === 0) return;
+
+                if (!stopsMap.has(stopName)) {
+                    stopsMap.set(stopName, {
+                        stop_name: stopName,
+                        direction: item['odpt:busDirection'] || item['dc:description'] || '',
+                        routesMap: new Map(),
+                        schedulesMap: {
+                            weekday: [],
+                            saturday: [],
+                            sunday_holiday: []
+                        }
+                    });
+                }
+
+                const stopEntry = stopsMap.get(stopName);
+
+                objects.forEach(obj => {
+                    const depTime = obj['odpt:departureTime'] || obj['time'] || '';
+                    if (!depTime) return;
+
+                    const patternUrn = obj['odpt:busroutePattern'] || '';
+                    const routeMeta = routeInfoMap.get(patternUrn) || {};
+
+                    const routeId =
+                        obj['odpt:routeCode'] ||
+                        routeMeta.route_id ||
+                        extractShortLabelFromUrn(patternUrn) ||
+                        '系統不明';
+
+                    const destUrn = obj['odpt:destinationBusstopPole'] || '';
+                    const destination =
+                        obj['odpt:destinationSign'] ||
+                        poleTitleMap.get(destUrn) ||
+                        routeMeta.destination ||
+                        extractShortLabelFromUrn(destUrn) ||
+                        '行先不明';
+
+                    const noteText = obj['odpt:note'] || routeMeta.via || '';
+                    let via = noteText;
+                    let busType = '';
+
+                    if (noteText.includes('急行')) busType = '急行';
+                    else if (noteText.includes('直通') || noteText.includes('ノンストップ')) busType = '直通';
+                    else if (routeMeta.type) busType = routeMeta.type;
+
+                    const depRecord = {
+                        time: depTime,
+                        route_id: routeId,
+                        via: via,
+                        destination: destination
+                    };
+                    if (busType) depRecord.type = busType;
+
+                    stopEntry.schedulesMap[dayType].push(depRecord);
+
+                    const routeKey = `${routeId}|${via}|${destination}`;
+                    if (!stopEntry.routesMap.has(routeKey)) {
+                        stopEntry.routesMap.set(routeKey, {
+                            route_id: routeId,
+                            via: via,
+                            destination: destination
+                        });
+                    }
+                });
+            });
+
+            const result = [];
+            stopsMap.forEach(entry => {
+                const routes = Array.from(entry.routesMap.values());
+                if (!entry.direction && routes.length > 0) {
+                    const uniqueDests = Array.from(new Set(routes.map(r => r.destination.replace(/行$|ゆき$/, '')).filter(Boolean)));
+                    entry.direction = uniqueDests.slice(0, 2).join('／') + (uniqueDests.length > 0 ? '方面' : '');
+                }
+
+                const schedules = [];
+                ['weekday', 'saturday', 'sunday_holiday'].forEach(dt => {
+                    const deps = entry.schedulesMap[dt];
+                    if (deps.length > 0) {
+                        deps.sort((a, b) => a.time.localeCompare(b.time));
+                        schedules.push({
+                            day_type: dt,
+                            departures: deps
+                        });
+                    }
+                });
+
+                if (schedules.length > 0) {
+                    result.push({
+                        stop_name: entry.stop_name,
+                        direction: entry.direction,
+                        routes: routes,
+                        schedules: schedules
+                    });
+                }
+            });
+
+            return result;
+        }
+
+        async function fetchTimetableFromPublicTransitApi() {
+            const endpoint  = (document.getElementById('api-endpoint').value || '').trim();
+            const operator  = (document.getElementById('api-operator').value || '').trim();
+            const stopQuery = (document.getElementById('api-stop-query').value || '').trim();
+            const mergeMode = document.getElementById('api-merge-mode').value || 'replace';
+            const tokenEl   = document.getElementById('api-token');
+            let token       = (tokenEl.value || '').trim();
+            const statusEl  = document.getElementById('api-status-msg');
+            const badgeEl   = document.getElementById('transit-api-badge');
+
+            if (!endpoint) {
+                statusEl.className = 'status-msg err';
+                statusEl.textContent = '⚠ APIエンドポイントURLを入力してください。';
+                return;
+            }
+
+            if (!token && endpoint.includes('api.odpt.org')) {
+                const prompted = prompt('公共交通オープンデータセンター（ODPT）のアクセストークン（acl:consumerKey）を入力してください：');
+                if (!prompted || !prompted.trim()) {
+                    statusEl.className = 'status-msg err';
+                    statusEl.textContent = '⚠ アクセストークンが未入力のため取得を中止しました。';
+                    tokenEl.focus();
+                    return;
+                }
+                token = prompted.trim();
+                tokenEl.value = token;
+            }
+
+            if (document.getElementById('api-keep-session').checked && token) {
+                try { sessionStorage.setItem(SESSION_KEY_API_TOKEN, token); } catch (e) {}
+            } else {
+                try { sessionStorage.removeItem(SESSION_KEY_API_TOKEN); } catch (e) {}
+            }
+            saveTransitApiMeta();
+
+            const btn = document.getElementById('btn-api-fetch');
+            btn.disabled = true;
+            statusEl.className = 'status-msg';
+            statusEl.style.color = '#0284c7';
+            statusEl.textContent = '公共交通APIへ接続して時刻表を取得中...';
+
+            try {
+                const urlObj = new URL(endpoint);
+                if (token) urlObj.searchParams.set('acl:consumerKey', token);
+                if (operator) urlObj.searchParams.set('odpt:operator', operator);
+
+                const stopQueries = stopQuery
+                    ? stopQuery.split(/[,、\s]+/).map(s => s.trim()).filter(Boolean)
+                    : [];
+
+                // 単一の標柱URNが指定された場合はクエリパラメータにも付与して通信量を削減
+                if (stopQueries.length === 1 && stopQueries[0].startsWith('odpt.BusstopPole:')) {
+                    urlObj.searchParams.set('odpt:busstopPole', stopQueries[0]);
+                }
+
+                // ODPT標準エンドポイントの場合、バス停名称・路線名称マスタも並列取得して名称解決
+                const poleTitleMap = new Map();
+                const routeInfoMap = new Map();
+
+                const tasks = [fetch(urlObj.toString())];
+                const isOdptTimetable = endpoint.includes('odpt:BusstopPoleTimetable') && operator && token;
+
+                if (isOdptTimetable) {
+                    const baseOrigin = urlObj.origin + urlObj.pathname.replace(/odpt:BusstopPoleTimetable.*$/, '');
+                    const poleUrl = new URL(baseOrigin + 'odpt:BusstopPole');
+                    poleUrl.searchParams.set('acl:consumerKey', token);
+                    poleUrl.searchParams.set('odpt:operator', operator);
+
+                    const routeUrl = new URL(baseOrigin + 'odpt:BusroutePattern');
+                    routeUrl.searchParams.set('acl:consumerKey', token);
+                    routeUrl.searchParams.set('odpt:operator', operator);
+
+                    tasks.push(
+                        fetch(poleUrl.toString()).catch(() => null),
+                        fetch(routeUrl.toString()).catch(() => null)
+                    );
+                }
+
+                const [ttRes, poleRes, routeRes] = await Promise.all(tasks);
+
+                if (!ttRes.ok) {
+                    if (ttRes.status === 401 || ttRes.status === 403) {
+                        throw new Error(`認証エラー (${ttRes.status}): アクセストークン（acl:consumerKey）をご確認ください`);
+                    }
+                    throw new Error(`API取得エラー (${ttRes.status} ${ttRes.statusText})`);
+                }
+
+                if (poleRes && poleRes.ok) {
+                    const poles = await poleRes.json();
+                    if (Array.isArray(poles)) {
+                        poles.forEach(p => {
+                            if (p['owl:sameAs'] && p['dc:title']) {
+                                poleTitleMap.set(p['owl:sameAs'], p['dc:title']);
+                            }
+                        });
+                    }
+                }
+
+                if (routeRes && routeRes.ok) {
+                    const routes = await routeRes.json();
+                    if (Array.isArray(routes)) {
+                        routes.forEach(r => {
+                            if (r['owl:sameAs']) {
+                                const title = r['dc:title'] || '';
+                                const routeCode = r['odpt:routeCode'] || title.split(/\s+/)[0] || extractShortLabelFromUrn(r['owl:sameAs']);
+                                routeInfoMap.set(r['owl:sameAs'], {
+                                    route_id: routeCode,
+                                    via: r['odpt:note'] || '',
+                                    destination: ''
+                                });
+                            }
+                        });
+                    }
+                }
+
+                const rawJson = await ttRes.json();
+                const convertedStops = convertApiPayloadToTimetable(rawJson, stopQueries, poleTitleMap, routeInfoMap);
+
+                if (!convertedStops || convertedStops.length === 0) {
+                    throw new Error('条件に一致する時刻表データが見つかりませんでした。バス停名や事業者IDを確認してください。');
+                }
+
+                let finalData = convertedStops;
+                if (mergeMode === 'merge' && Array.isArray(timetableData) && timetableData.length > 0) {
+                    const mergedMap = new Map(timetableData.map(s => [s.stop_name, s]));
+                    convertedStops.forEach(s => mergedMap.set(s.stop_name, s));
+                    finalData = Array.from(mergedMap.values());
+                }
+
+                syncTimetableState(finalData, true);
+
+                const totalDeps = convertedStops.reduce((sum, s) =>
+                    sum + (s.schedules || []).reduce((acc, sc) => acc + (sc.departures ? sc.departures.length : 0), 0)
+                , 0);
+
+                badgeEl.textContent = `取得済 (${convertedStops.length}停留所)`;
+                statusEl.className = 'status-msg ok';
+                statusEl.textContent = `✓ 公共交通APIから取得完了：${convertedStops.length}停留所・計${totalDeps}便を反映しました。`;
+            } catch (err) {
+                statusEl.className = 'status-msg err';
+                statusEl.textContent = '⚠ API取得エラー: ' + err.message;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // クリーンなHTMLテキストを生成（動的DOMやPAT/トークン入力値を除外し、API取得済みJSONを埋め込む）
         function buildCleanTimetableHtml(baseHtmlSource) {
             const formattedJson = JSON.stringify(timetableData, null, 2);
             if (baseHtmlSource) {
@@ -5709,7 +1205,7 @@
                 }
             }
             const clone = document.documentElement.cloneNode(true);
-            const clearIds = ['stop-tabs', 'table-container', 'status-msg', 'gh-status-msg', 'delay-status-msg'];
+            const clearIds = ['stop-tabs', 'table-container', 'status-msg', 'gh-status-msg', 'api-status-msg', 'delay-status-msg'];
             clearIds.forEach(id => {
                 const el = clone.querySelector('#' + id);
                 if (el) el.innerHTML = '';
@@ -5718,6 +1214,8 @@
             if (ta) ta.textContent = '';
             const pat = clone.querySelector('#gh-pat');
             if (pat) pat.removeAttribute('value');
+            const apiTok = clone.querySelector('#api-token');
+            if (apiTok) apiTok.removeAttribute('value');
             const dataEl = clone.querySelector('#bus-timetable-data');
             if (dataEl) dataEl.textContent = '\n' + formattedJson + '\n    ';
             return '<!DOCTYPE html>\n' + clone.outerHTML;
@@ -5767,7 +1265,6 @@
                     if (meta.branch) document.getElementById('gh-branch').value = meta.branch;
                     if (meta.path) document.getElementById('gh-path').value = meta.path;
                 } else if (location.hostname.endsWith('.github.io')) {
-                    // GitHub Pages URL から owner/repo とファイルパスを自動推測
                     const owner = location.hostname.replace('.github.io', '');
                     const parts = location.pathname.split('/').filter(Boolean);
                     if (parts.length >= 1) {
@@ -5875,10 +1372,9 @@
                     throw new Error(`ファイル取得エラー (${getRes.status})`);
                 }
 
-                statusEl.textContent = '新しい時刻表データをコミット中...';
+                statusEl.textContent = 'API取得済みの時刻表データをコミット中...';
 
                 let updatedHtml = buildCleanTimetableHtml(existingSourceHtml);
-                // 先頭にUTF-8 BOMを保証
                 if (!updatedHtml.startsWith('\uFEFF')) {
                     updatedHtml = '\uFEFF' + updatedHtml;
                 }
