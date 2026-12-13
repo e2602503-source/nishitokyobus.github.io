@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>西東京バス 運行情報案内 | 創価大学 【1.4版】</title>
+    <title>西東京バス 運行情報案内 | 創価大学 【1.0版】</title>
     <style>
         :root {
             --bg-page: #f8fafc;
@@ -1190,12 +1190,21 @@
                 const tokenPart = odptConfig.token ? `&token=${encodeURIComponent(odptConfig.token)}` : '';
                 const target = proxyQueryEndpoint ? `${proxyBase}${sep}target=${encodeURIComponent(proxyQueryEndpoint)}${tokenPart}` : proxyBase;
                 const res = await fetch(target);
-                if (!res.ok) throw new Error(`HTTP ${res.status}`); return await res.arrayBuffer(); }  try { const res = await fetch(directUrl); if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return await res.arrayBuffer();
+            }
+
+            try {
+                const res = await fetch(directUrl);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 return await res.arrayBuffer();
             } catch (err) {
                 if (mode === 'auto' && proxyBase) {
                     const sep = proxyBase.includes('?') ? '&' : '?';
-                    const tokenPart = odptConfig.token ? `&token=${encodeURIComponent(odptConfig.token)}` : ''; const target = proxyQueryEndpoint ? `${proxyBase}${sep}target=${encodeURIComponent(proxyQueryEndpoint)}${tokenPart}` : proxyBase; const res2 = await fetch(target); if (!res2.ok) throw new Error(`HTTP ${res2.status}`);
+                    const tokenPart = odptConfig.token ? `&token=${encodeURIComponent(odptConfig.token)}` : '';
+                    const target = proxyQueryEndpoint ? `${proxyBase}${sep}target=${encodeURIComponent(proxyQueryEndpoint)}${tokenPart}` : proxyBase;
+                    const res2 = await fetch(target);
+                    if (!res2.ok) throw new Error(`HTTP ${res2.status}`);
                     return await res2.arrayBuffer();
                 }
                 throw err;
@@ -1250,7 +1259,27 @@
         function getDelayTestResultForBus(targetStopName, dep, depIdxInWindow, now) {
             if (!odptRealtimeState.demoMode) return null;
 
-            const tripKeyUnderscore = `${targetStopName}_${dep.time}_${dep.route_id}`; if (legacyDelayConfig.tripDelays && legacyDelayConfig.tripDelays[tripKeyUnderscore] != null) { const dMin = Number(legacyDelayConfig.tripDelays[tripKeyUnderscore]) \vert{}\vert{} 0; return buildRealtimeResult(dMin * 60, false, dep.time, now); } if (legacyDelayConfig.routeDelays && legacyDelayConfig.routeDelays[dep.route_id] != null) { const dMin = Number(legacyDelayConfig.routeDelays[dep.route_id]) \vert{}\vert{} 0; return buildRealtimeResult(dMin * 60, false, dep.time, now); } if (legacyDelayConfig.globalDelayMin > 0 && !customDelayTestConfig.enabled) { return buildRealtimeResult(legacyDelayConfig.globalDelayMin * 60, false, dep.time, now); }  if (!customDelayTestConfig.enabled) return null;  const sampleDelays = [180, 360, 0, 120, 480]; const preset = customDelayTestConfig.preset \vert{}\vert{} 'custom_only'; const uniformSec = Math.max(0, (typeof customDelayTestConfig.uniformMinutes === 'number' ? customDelayTestConfig.uniformMinutes : 0) * 60); const overrides = customDelayTestConfig.overrides \vert{}\vert{} {};  const ovKeyPipe = `${targetStopName}|${dep.time}\vert{}${dep.route_id}`;
+            const tripKeyUnderscore = `${targetStopName}_${dep.time}_${dep.route_id}`;
+            if (legacyDelayConfig.tripDelays && legacyDelayConfig.tripDelays[tripKeyUnderscore] != null) {
+                const dMin = Number(legacyDelayConfig.tripDelays[tripKeyUnderscore]) || 0;
+                return buildRealtimeResult(dMin * 60, false, dep.time, now);
+            }
+            if (legacyDelayConfig.routeDelays && legacyDelayConfig.routeDelays[dep.route_id] != null) {
+                const dMin = Number(legacyDelayConfig.routeDelays[dep.route_id]) || 0;
+                return buildRealtimeResult(dMin * 60, false, dep.time, now);
+            }
+            if (legacyDelayConfig.globalDelayMin > 0 && !customDelayTestConfig.enabled) {
+                return buildRealtimeResult(legacyDelayConfig.globalDelayMin * 60, false, dep.time, now);
+            }
+
+            if (!customDelayTestConfig.enabled) return null;
+
+            const sampleDelays = [180, 360, 0, 120, 480];
+            const preset = customDelayTestConfig.preset || 'custom_only';
+            const uniformSec = Math.max(0, (typeof customDelayTestConfig.uniformMinutes === 'number' ? customDelayTestConfig.uniformMinutes : 0) * 60);
+            const overrides = customDelayTestConfig.overrides || {};
+
+            const ovKeyPipe = `${targetStopName}|${dep.time}|${dep.route_id}`;
             const hasOverride = Object.prototype.hasOwnProperty.call(overrides, ovKeyPipe) || Object.prototype.hasOwnProperty.call(overrides, tripKeyUnderscore);
             const ovVal = Object.prototype.hasOwnProperty.call(overrides, ovKeyPipe) ? overrides[ovKeyPipe] : overrides[tripKeyUnderscore];
 
@@ -1465,7 +1494,9 @@
             document.getElementById('day-type-display').textContent = label;
             const autoLabel = document.getElementById('day-auto-label');
             if (userDayOverride === 'auto') {
-                autoLabel.textContent = `現在: ${actualDayName}曜日 (自動判定)`; } else { autoLabel.textContent = `手動指定中 (現在: ${actualDayName}曜)`;
+                autoLabel.textContent = `現在: ${actualDayName}曜日 (自動判定)`;
+            } else {
+                autoLabel.textContent = `手動指定中 (現在: ${actualDayName}曜)`;
             }
         }
 
@@ -1874,7 +1905,8 @@
                                 <div class="card-center">
                                     <div class="destination-info">
                                         <div style="display:flex; align-items:center; gap:8px;">
-                                            <span class="dest-main">${bus.dest}</span>${statusTag}
+                                            <span class="dest-main">${bus.dest}</span>
+                                            ${statusTag}
                                         </div>
                                         <div class="dest-via">${bus.via}</div>
                                     </div>
@@ -1931,7 +1963,8 @@
                                 <div class="card-center">
                                     <div class="destination-info">
                                         <div style="display:flex; align-items:center; gap:8px;">
-                                            <span class="dest-main">${bus.dest}</span>${statusTag}
+                                            <span class="dest-main">${bus.dest}</span>
+                                            ${statusTag}
                                         </div>
                                         <div class="dest-via">${bus.via}</div>
                                         <div class="stops-tags">${typeTag}</div>
