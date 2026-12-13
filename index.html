@@ -186,6 +186,8 @@
             justify-content: center;
             gap: 10px;
             flex-wrap: wrap;
+            position: relative;
+            z-index: 10;
         }
         .maint-btn-primary {
             background: #0284c7;
@@ -196,6 +198,11 @@
             font-size: 0.88rem;
             font-weight: 700;
             cursor: pointer;
+            touch-action: manipulation;
+        }
+        .maint-btn-primary:disabled {
+            background: #94a3b8;
+            cursor: wait;
         }
         .maint-btn-secondary {
             background: #ffffff;
@@ -207,8 +214,15 @@
             font-weight: 600;
             cursor: pointer;
         }
+        .maint-check-feedback {
+            margin-top: 12px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #b45309;
+            min-height: 1.2em;
+        }
         .maint-footer {
-            margin-top: 24px;
+            margin-top: 20px;
             padding-top: 14px;
             border-top: 1px solid #e2e8f0;
             font-size: 0.75rem;
@@ -249,9 +263,10 @@
                 </div>
             </div>
             <div class="maint-actions">
-                <button class="maint-btn-primary" onclick="checkMaintenanceStatus(true)">最新の状態に再読み込み</button>
-                <button class="maint-btn-secondary" id="maint-preview-close-btn" style="display:none;" onclick="closeLocalMaintenancePreview()">ローカルプレビューを閉じる</button>
+                <button type="button" class="maint-btn-primary" id="maint-reload-btn" onclick="checkMaintenanceStatus(true)">最新の状態に再読み込み</button>
+                <button type="button" class="maint-btn-secondary" id="maint-preview-close-btn" style="display:none;" onclick="closeLocalMaintenancePreview()">ローカルプレビューを閉じる</button>
             </div>
+            <div class="maint-check-feedback" id="maint-check-feedback"></div>
             <div class="maint-footer">
                 <span>創価大学 西東京バス運行情報案内</span>
                 <span id="maint-updated-label"></span>
@@ -362,13 +377,14 @@
 
         const TIMETABLE_CANDIDATE_URLS = [
             'timetable.json',
-            'https://e2602503-source.github.io/nishitokyobus.github.io/timetable.json',
             'timetable.html',
-            'https://e2602503-source.github.io/nishitokyobus.github.io/timetable.html'
+            'https://e2602503-source.github.io/timetable.json',
+            'https://e2602503-source.github.io/nishitokyobus.github.io/timetable.json'
         ];
 
         const MAINTENANCE_CANDIDATE_URLS = [
             'maintenance.json',
+            'https://e2602503-source.github.io/maintenance.json',
             'https://e2602503-source.github.io/nishitokyobus.github.io/maintenance.json'
         ];
 
@@ -400,7 +416,6 @@
             return new TextDecoder('utf-8').decode(bytes);
         }
 
-        // メンテナンス画面の表示制御
         function renderMaintenanceOverlay(state, isLocalPreview = false) {
             const overlay = document.getElementById('maintenance-overlay');
             if (!overlay) return;
@@ -483,7 +498,37 @@
         }
 
         async function checkMaintenanceStatus(manualReload = false) {
-            if (checkSessionMaintenancePreview()) return;
+            const btn = document.getElementById('maint-reload-btn');
+            const feedback = document.getElementById('maint-check-feedback');
+
+            if (manualReload) {
+                if (btn) {
+                    btn.disabled = true;
+                    btn.textContent = '状態を確認中...';
+                }
+                if (feedback) feedback.textContent = '';
+            }
+
+            const finishManualCheck = (stillInMaintenance) => {
+                if (!manualReload) return;
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = '最新の状態に再読み込み';
+                }
+                if (stillInMaintenance && feedback) {
+                    const now = new Date();
+                    const hh = String(now.getHours()).padStart(2, '0');
+                    const mm = String(now.getMinutes()).padStart(2, '0');
+                    const ss = String(now.getSeconds()).padStart(2, '0');
+                    feedback.textContent = `現在もメンテナンス中です（${hh}:${mm}:${ss} 確認）`;
+                }
+            };
+
+            if (checkSessionMaintenancePreview()) {
+                finishManualCheck(true);
+                return;
+            }
+
             const cacheBust = `?t=${Date.now()}`;
             for (const url of MAINTENANCE_CANDIDATE_URLS) {
                 try {
@@ -492,7 +537,11 @@
                     const data = await res.json();
                     if (data && typeof data === 'object') {
                         renderMaintenanceOverlay(data, false);
-                        if (manualReload && !data.enabled) location.reload();
+                        if (manualReload && !data.enabled) {
+                            location.reload();
+                            return;
+                        }
+                        finishManualCheck(!!data.enabled);
                         return;
                     }
                 } catch (e) {}
@@ -609,9 +658,10 @@
         }
 
         async function fetchTimetableFromRemote(forceOverwrite = false) {
+            const cacheBust = `?t=${Date.now()}`;
             for (const url of TIMETABLE_CANDIDATE_URLS) {
                 try {
-                    const res = await fetch(url, { cache: 'no-store' });
+                    const res = await fetch(url + cacheBust, { cache: 'no-store' });
                     if (!res.ok) continue;
                     const text = await res.text();
                     const parsed = parseTimetablePayload(text);
@@ -1298,7 +1348,7 @@
                 } else {
                     container.innerHTML = `<div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:24px; text-align:center; color:#92400e;">
                         <div style="font-size:1rem; font-weight:700; margin-bottom:8px;">時刻表データが未反映（0件）です</div>
-                        <div style="font-size:0.82rem; color:#78350f; line-height:1.6; margin-bottom:14px;">管理画面で「GitHubへ直接更新」を実行するか、下のボタンから <code>timetable.json</code> / <code>timetable.html</code> を読み込んでください。</div>
+                        <div style="font-size:0.82rem; color:#78350f; line-height:1.6; margin-bottom:14px;">管理画面でAPIまたはJSONから時刻表を取得・保存するか、下のボタンからファイルを読み込んでください。</div>
                         <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
                             <label style="display:inline-block; background:#0284c7; color:#fff; padding:8px 18px; border-radius:6px; font-size:0.84rem; font-weight:700; cursor:pointer;">JSON / timetable.html を選択して読み込む<input type="file" accept=".json,.html" style="display:none;" onchange="loadTimetableFromLocalFileInput(this)"></label>
                             <button onclick="isRemoteFetchFinished=false; renderAllSections(new Date()); fetchTimetableFromRemote(true);" style="background:#ffffff; color:#0f172a; border:1px solid #cbd5e1; padding:8px 16px; border-radius:6px; font-size:0.84rem; font-weight:700; cursor:pointer;">再取得を試す</button>
