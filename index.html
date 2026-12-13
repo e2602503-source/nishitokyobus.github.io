@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>西東京バス 運行情報案内 | 創価大学 【1.0版】</title>
+    <title>西東京バス 運行情報案内 | 創価大学 【1.3版】</title>
     <style>
         :root {
             --bg-page: #f8fafc;
@@ -687,8 +687,8 @@
 
         let customDelayTestConfig = {
             enabled: false,
-            preset: 'mixed',
-            uniformMinutes: 5,
+            preset: 'custom_only',
+            uniformMinutes: 0,
             overrides: {}
         };
 
@@ -753,9 +753,10 @@
             reader.readAsText(file, 'UTF-8');
         }
 
-        // 遅延テスト設定・互換キー・URLハッシュを完全にリセット
+        // 遅延テスト設定・互換キー・URLハッシュを完全にリセット（OFF状態を明示保存）
         function resetDelayTestCompletely() {
-            try { localStorage.removeItem(STORAGE_KEYS.DELAY_TEST); } catch (e) {}
+            const offState = { enabled: false, preset: 'custom_only', uniformMinutes: 0, overrides: {} };
+            try { localStorage.setItem(STORAGE_KEYS.DELAY_TEST, JSON.stringify(offState)); } catch (e) {}
             try { localStorage.removeItem(STORAGE_KEYS.DELAY_LEGACY); } catch (e) {}
 
             if (location.hash && location.hash.includes('delayTest=')) {
@@ -766,7 +767,7 @@
                 }
             }
 
-            customDelayTestConfig = { enabled: false, preset: 'mixed', uniformMinutes: 5, overrides: {} };
+            customDelayTestConfig = offState;
             legacyDelayConfig = { globalDelayMin: 0, routeDelays: {}, tripDelays: {} };
             odptRealtimeState.demoMode = false;
 
@@ -832,19 +833,17 @@
             if (loadedDelayTest && typeof loadedDelayTest === 'object') {
                 customDelayTestConfig = {
                     enabled: !!loadedDelayTest.enabled,
-                    preset: loadedDelayTest.preset || 'mixed',
-                    uniformMinutes: typeof loadedDelayTest.uniformMinutes === 'number' ? loadedDelayTest.uniformMinutes : 5,
+                    preset: loadedDelayTest.preset || 'custom_only',
+                    uniformMinutes: typeof loadedDelayTest.uniformMinutes === 'number' ? loadedDelayTest.uniformMinutes : 0,
                     overrides: loadedDelayTest.overrides || {}
                 };
-                // 標準キー側でテスト停止（enabled: false）になっている場合、古い互換キーも削除して統一
                 if (!customDelayTestConfig.enabled) {
                     try { localStorage.removeItem(STORAGE_KEYS.DELAY_LEGACY); } catch (e) {}
                 }
             } else {
-                customDelayTestConfig = { enabled: false, preset: 'mixed', uniformMinutes: 5, overrides: {} };
+                customDelayTestConfig = { enabled: false, preset: 'custom_only', uniformMinutes: 0, overrides: {} };
             }
 
-            // 互換キー（bus_delay_settings）は、標準キーが存在しない場合のみフォールバック参照
             legacyDelayConfig = { globalDelayMin: 0, routeDelays: {}, tripDelays: {} };
             if (!hasStandardStorageKey) {
                 try {
@@ -875,7 +874,7 @@
             }
         }
 
-        // timetable.json / timetable.html から時刻表データを自動取得
+        // timetable.json / timetable.html から時刻表データのみを自動取得（テスト設定は読み込まない）
         async function fetchTimetableFromRemote(forceOverwrite = false) {
             for (const url of TIMETABLE_CANDIDATE_URLS) {
                 try {
@@ -896,23 +895,6 @@
                             BUS_TIMETABLE_DATA = parsed;
                             isTimetableLoaded = true;
                             lastLoadedSourceLabel = url;
-                        }
-
-                        // HTML形式の場合は埋め込み遅延テスト設定も確認（ローカル未設定時のみ）
-                        const delayMatch = text.match(/<script[^>]*id=["']bus-delay-test-data["'][^>]*>([\s\S]*?)<\/script>/i);
-                        if (delayMatch && delayMatch[1]) {
-                            try {
-                                const dParsed = JSON.parse(delayMatch[1]);
-                                if (dParsed && typeof dParsed === 'object' && localStorage.getItem(STORAGE_KEYS.DELAY_TEST) === null) {
-                                    customDelayTestConfig = {
-                                        enabled: !!dParsed.enabled,
-                                        preset: dParsed.preset || 'mixed',
-                                        uniformMinutes: typeof dParsed.uniformMinutes === 'number' ? dParsed.uniformMinutes : 5,
-                                        overrides: dParsed.overrides || {}
-                                    };
-                                    odptRealtimeState.demoMode = customDelayTestConfig.enabled;
-                                }
-                            } catch (e) {}
                         }
 
                         isRemoteFetchFinished = true;
@@ -1293,8 +1275,8 @@
             if (!customDelayTestConfig.enabled) return null;
 
             const sampleDelays = [180, 360, 0, 120, 480];
-            const preset = customDelayTestConfig.preset || 'mixed';
-            const uniformSec = Math.max(0, (typeof customDelayTestConfig.uniformMinutes === 'number' ? customDelayTestConfig.uniformMinutes : 5) * 60);
+            const preset = customDelayTestConfig.preset || 'custom_only';
+            const uniformSec = Math.max(0, (typeof customDelayTestConfig.uniformMinutes === 'number' ? customDelayTestConfig.uniformMinutes : 0) * 60);
             const overrides = customDelayTestConfig.overrides || {};
 
             const ovKeyPipe = `${targetStopName}|${dep.time}|${dep.route_id}`;
