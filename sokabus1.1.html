@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>西東京バス 運行情報案内 | 創価大学 【1.0版】</title>
+    <style>
+        :root {
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-sub: #f1f5f9;
+            --border-main: #e2e8f0;
+            --border-dark: #cbd5e1;
+            --text-main: #0f172a;
+            --text-sub: #334155;
+            --text-muted: #64748b;
+            --primary-blue: #0284c7;
+            --primary-dark: #0f172a;
+            --bus-red: #ef4444;
+            --bus-green: #16a34a;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif; }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 24px 16px;
+        }
+
+        .board-container {
+            width: 100%;
+            max-width: 1080px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        }
+
+        /* α版バナー */
+        .alpha-banner {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border: 1px solid #93c5fd;
+            border-radius: 8px;
+            padding: 10px 16px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.82rem;
+            color: #1e40af;
+            font-weight: 600;
+        }
+
+        .alpha-badge-tag {
+            background: #2563eb;
+            color: #ffffff;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* 曜日ダイヤ切り替えバー */
+        .day-switch-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .day-switch-label {
+            font-size: 0.78rem;
+            color: #1e3a8a;
+            font-weight: 700;
+        }
+
+        .day-switch-btn {
+            background: #ffffff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .day-switch-btn.active {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+
+        /* モードタブ（時間帯に応じた動的配置） */
+        .mode-switch-wrapper {
+            background: #e2e8f0;
+            padding: 4px;
+            border-radius: 10px;
+            display: flex;
+            gap: 4px;
+            margin-bottom: 24px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-sub);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .mode-btn.active {
+            background: #ffffff;
+            color: var(--primary-dark);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .mode-btn .sub-label {
+            font-size: 0.74rem;
+            font-weight: 400;
+            color: var(--text-muted);
+        }
+
+        .mode-btn.active .sub-label {
+            color: var(--primary-blue);
+            font-weight: 600;
+        }
+
+        /* ヘッダー */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-main);
+            padding-bottom: 18px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .station-title { display: flex; flex-direction: column; gap: 4px; }
+        .operator-tag { font-size: 0.78rem; font-weight: 700; color: var(--primary-blue); letter-spacing: 1px; }
+        .station-title h1 {
+            font-size: 1.7rem;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            flex-wrap: wrap;
+            color: var(--text-main);
+        }
+        .station-title h1 span.eng { font-size: 0.85rem; color: var(--text-muted); font-weight: 400; }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .day-type-indicator {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            text-align: center;
+        }
+
+        .day-type-indicator .sub {
+            font-size: 0.68rem;
+            color: #60a5fa;
+            font-weight: normal;
+        }
+
+        .current-time {
+            text-align: right;
+            background: var(--bg-sub);
+            border: 1px solid var(--border-main);
+            border-radius: 8px;
+            padding: 8px 18px;
+        }
+        .current-time .label { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; }
+        .current-time .time {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'Courier New', Courier, monospace;
+            color: var(--text-main);
+            letter-spacing: 1.5px;
+            line-height: 1.1;
+        }
+
+        /* 施設選択カード */
+        .facility-selector-card {
+            background: #f8fafc;
+            border: 1px solid var(--border-main);
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .facility-selector-header { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+        .facility-selector-label { font-size: 0.88rem; font-weight: 700; color: var(--text-main); white-space: nowrap; }
+        .facility-select {
+            background: #ffffff;
+            color: var(--text-main);
+            border: 1px solid var(--border-dark);
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            min-width: 260px;
+        }
+
+        .facility-walk-distances {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-top: 6px;
+            border-top: 1px dashed var(--border-main);
+        }
+
+        .gate-distance-pill {
+            background: #ffffff;
+            border: 1px solid var(--border-main);
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            color: var(--text-sub);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .gate-distance-pill strong { color: var(--text-main); }
+        .gate-distance-pill.pill-nearest { background: #f0f9ff; border-color: #7dd3fc; color: #0369a1; font-weight: 700; }
+
+        /* フィルタータブ */
+        .filter-tabs-container {
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .filter-label { font-size: 0.82rem; font-weight: 700; color: var(--text-sub); }
+        .filter-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+        .filter-tab-btn {
+            background: var(--bg-sub);
+            color: var(--text-sub);
+            border: 1px solid var(--border-main);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+        .filter-tab-btn.active {
+            background: #0284c7;
+            color: #ffffff;
+            border-color: #0284c7;
+        }
+
+        /* 登校時バナー */
+        .station-alert-banner {
+            background: #eff6ff;
+            border-left: 4px solid #0284c7;
+            padding: 14px 18px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .alert-title { font-size: 0.88rem; font-weight: 700; color: #1e3a8a; margin-bottom: 3px; }
+        .alert-detail { font-size: 0.82rem; color: #3b82f6; line-height: 1.4; }
+        .active-platform-badge {
+            background: #0284c7;
+            color: #ffffff;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        /* 降車案内 */
+        .dest-guide-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .dest-guide-card {
+            background: #f8fafc;
+            border: 1px solid var(--border-main);
+            border-radius: 8px;
+            padding: 12px 14px;
+        }
+        .dest-guide-title { font-size: 0.84rem; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
+        .dest-guide-desc { font-size: 0.74rem; color: var(--text-muted); line-height: 1.35; }
+
+        /* 各バス停セクション */
+        .stop-section {
+            background: #ffffff;
+            border: 1px solid var(--border-main);
+            border-radius: 10px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .stop-section-header {
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border-main);
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .stop-section-title-box { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+        .stop-section-title { font-size: 1.15rem; font-weight: 700; color: var(--text-main); }
+        .stop-section-desc { font-size: 0.76rem; color: var(--text-muted); }
+        .walk-badge-pill {
+            background: #eff6ff;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .stop-bus-list { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+
+        /* バス運行カード */
+        .bus-card {
+            background: #ffffff;
+            border: 1px solid var(--border-main);
+            border-left-width: 5px;
+            border-radius: 8px;
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .card-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+            min-width: 215px;
+        }
+
+        .route-badge {
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 6px;
+            white-space: nowrap;
+            text-align: center;
+            min-width: 60px;
+        }
+
+        .route-direct { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+        .route-tunnel { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+        .route-standard { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+        .route-local { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+
+        .departure-time {
+            font-size: 1.7rem;
+            font-weight: 700;
+            font-family: 'Courier New', Courier, monospace;
+            color: var(--text-main);
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .card-center {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-grow: 1;
+            min-width: 0;
+        }
+
+        .destination-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+            flex-grow: 1;
+        }
+
+        .dest-main { font-size: 1.05rem; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .dest-via { font-size: 0.78rem; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .stops-tags { display: flex; gap: 6px; align-items: center; margin-top: 3px; }
+        .stop-tag { font-size: 0.7rem; padding: 2px 7px; border-radius: 4px; background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; font-weight: 600; }
+
+        .platform-badge-container { flex-shrink: 0; }
+        .platform-badge {
+            font-size: 0.8rem;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            padding: 6px 12px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 700;
+            white-space: nowrap;
+            display: inline-block;
+        }
+
+        .card-right { flex-shrink: 0; min-width: 195px; }
+        .walk-advice {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            background: #f8fafc;
+            padding: 7px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-main);
+        }
+
+        .countdown-text { font-size: 0.92rem; font-weight: 700; white-space: nowrap; color: var(--text-main); }
+
+        .badge { padding: 4px 10px; border-radius: 16px; font-size: 0.76rem; font-weight: 700; white-space: nowrap; }
+        .badge-walk { background-color: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+        .badge-fast { background-color: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+        .badge-miss { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+        .badge-dash { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+
+        /* 各路線の運行ステータスタグ */
+        .route-status-tag {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            display: inline-block;
+            white-space: nowrap;
+        }
+        .route-status-tag.tag-normal { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+        .route-status-tag.tag-warning { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+        .route-status-tag.tag-critical { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+
+        /* バス時刻横の遅延バッジ (+何分) */
+        .time-block {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .time-with-delay {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: nowrap;
+        }
+        .delay-badge {
+            font-size: 0.82rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+            line-height: 1.25;
+            letter-spacing: 0.3px;
+        }
+        .delay-badge.delay-minor {
+            background: #fff7ed;
+            color: #c2410c;
+            border: 1px solid #fb923c;
+        }
+        .delay-badge.delay-major {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #ef4444;
+        }
+        .delay-badge.delay-ontime {
+            background: #f0fdf4;
+            color: #15803d;
+            border: 1px solid #86efac;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+        .delay-badge.delay-canceled {
+            background: #7f1d1d;
+            color: #ffffff;
+            border: 1px solid #7f1d1d;
+        }
+        .predicted-time-note {
+            font-size: 0.72rem;
+            color: #b91c1c;
+            font-weight: 700;
+        }
+
+        /* フッター */
+        .footer {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .notes { font-size: 0.74rem; color: var(--text-muted); line-height: 1.4; }
+
+        @media (max-width: 820px) {
+            .board-container { padding: 16px; }
+            .bus-card { flex-direction: column; align-items: stretch; gap: 12px; }
+            .card-left, .card-center, .card-right { width: 100%; justify-content: space-between; }
+            .walk-advice { justify-content: space-between; }
+            .dest-guide-grid { grid-template-columns: 1fr; }
+            .facility-select { max-width: 100%; }
+            .filter-tab-btn { flex-grow: 1; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="board-container">
+
+        <!-- バナー & 曜日切り替えバー -->
+        <div class="alpha-banner">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <span class="alpha-badge-tag">1.0版</span>
+                <span>西東京バス運行案内 </span>
+            </div>
+            <div class="day-switch-bar">
+                <span class="day-switch-label">ダイヤ種別：</span>
+                <button class="day-switch-btn active" id="btn-day-auto" onclick="setDayOverride('auto')">自動判定</button>
+                <button class="day-switch-btn" id="btn-day-weekday" onclick="setDayOverride('weekday')">平日</button>
+                <button class="day-switch-btn" id="btn-day-saturday" onclick="setDayOverride('saturday')">土曜</button>
+                <button class="day-switch-btn" id="btn-day-sunday" onclick="setDayOverride('sunday_holiday')">日曜・祝日</button>
+            </div>
+        </div>
+
+        <!-- 登校／下校 切り替え（時間帯に応じてJSで左右の並びと初期選択を自動制御） -->
+        <nav class="mode-switch-wrapper" id="mode-switch-nav">
+            <button class="mode-btn" id="btn-mode-from-campus" onclick="switchMainMode('from_campus', true)">
+                <span>[下校] 創価大学発 ➜ 八王子駅・拝島方面</span>
+                <span class="sub-label">創価大学正門・創大門・栄光門 下校案内</span>
+            </button>
+            <button class="mode-btn" id="btn-mode-to-campus" onclick="switchMainMode('to_campus', true)">
+                <span>[登校] 八王子駅・京王八王子駅発 ➜ 創価大学</span>
+                <span class="sub-label">JR八王子駅北口・京王八王子駅からの登校案内</span>
+            </button>
+        </nav>
+
+        <!-- ヘッダー -->
+        <header class="header">
+            <div class="station-title">
+                <div class="operator-tag" id="operator-label">創価大学西東京バス 運行確認システム</div>
+                <h1 id="board-title">創価大学 各バス停運行情報 <span class="eng">Soka University Bus Information</span></h1>
+            </div>
+            <div class="header-right">
+                <div class="day-type-indicator">
+                    <span id="day-type-display">平日ダイヤ</span>
+                    <span class="sub" id="day-auto-label">自動判定中</span>
+                </div>
+                <div class="current-time">
+                    <div class="label">現在時刻</div>
+                    <div id="clock" class="time">12:00:00</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 下校時：施設選択 -->
+        <div class="facility-selector-card" id="facility-selector-card">
+            <div class="facility-selector-header">
+                <label for="facility-select" class="facility-selector-label">現在地（学内施設）：</label>
+                <select id="facility-select" class="facility-select" onchange="onFacilityChange()"></select>
+            </div>
+            <div class="facility-walk-distances" id="facility-walk-distances"></div>
+        </div>
+
+        <!-- 登校時：のりば案内バナー -->
+        <div class="station-alert-banner" id="station-alert-banner" style="display: none;">
+            <div>
+                <div class="alert-title" id="alert-title">のりば案内</div>
+                <div class="alert-detail" id="alert-detail">判定中...</div>
+            </div>
+            <div>
+                <span class="active-platform-badge" id="active-platform-badge">確認中</span>
+            </div>
+        </div>
+
+        <!-- 登校時：降車案内 -->
+        <div class="dest-guide-grid" id="station-dest-guide" style="display: none;">
+            <div class="dest-guide-card">
+                <div class="dest-guide-title">理工学部各棟・中央図書館・池田記念講堂・創価女子短期大学</div>
+                <div class="dest-guide-desc">「創価大正門・東京富士美術館」で下車（直通・ひ02・16号01・各循環）</div>
+            </div>
+            <div class="dest-guide-card">
+                <div class="dest-guide-title">中央教育棟・看護学部棟・学生センター</div>
+                <div class="dest-guide-desc">「創価大学創大門」で下車（ひ04・16号06循環）</div>
+            </div>
+            <div class="dest-guide-card">
+                <div class="dest-guide-title">本部棟・総合体育館・東洋哲学研究所</div>
+                <div class="dest-guide-desc">「創価大学栄光門」で下車（栄光門直通便・各循環）</div>
+            </div>
+        </div>
+
+        <!-- バス停フィルター -->
+        <div class="filter-tabs-container" id="filter-tabs-container">
+            <div class="filter-label">表示するバス停：</div>
+            <div class="filter-tabs" id="filter-tabs-buttons"></div>
+        </div>
+
+        <!-- バス停 運行情報コンテナ -->
+        <main id="bus-sections-container"></main>
+
+        <div class="notes" style="margin-top: 14px;">
+            ※ 道路状況や天候、集中乗車により発車時刻が前後する場合があります。お時間に余裕をもってお越しください。
+        </div>
+
+        <footer class="footer">
+            <div id="footer-desc">創価大学 学内交通案内システム（西東京バス 正門・創大門・栄光門対応）</div>
+            <div>Soka University Bus Information Display</div>
+        </footer>
+    </div>
+
+    <script>
+        // ============================================================
+        // timetable.html 連携定義（時刻表・遅延テスト・ODPT設定の自動取得）
+        // ============================================================
+        const TIMETABLE_SOURCE_URL = 'https://e2602503-source.github.io/nishitokyobus.github.io/timetable.html';
+
+        const STORAGE_KEYS = {
+            TIMETABLE_LIST: ['soka_bus_timetable_data_v1', 'bus_timetable_data', 'soka_bus_timetable_v1'],
+            DELAY_TEST:     'soka_bus_delay_test_config_v1',
+            DELAY_LEGACY:   'bus_delay_settings',
+            ODPT_CFG:       'soka_bus_odpt_config_v1',
+            GTFS_MAPPING:   'soka_bus_gtfs_mapping_v1'
+        };
+
+        let BUS_TIMETABLE_DATA = [];
+        let isTimetableLoaded = false;
+
+        let customDelayTestConfig = {
+            enabled: false,
+            preset: 'mixed',
+            uniformMinutes: 5,
+            overrides: {}
+        };
+
+        let legacyDelayConfig = {
+            globalDelayMin: 0,
+            routeDelays: {},
+            tripDelays: {}
+        };
+
+        function base64ToUtf8Safe(b64) {
+            const clean = b64.replace(/\s+/g, '');
+            const bin = atob(clean);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            return new TextDecoder('utf-8').decode(bytes);
+        }
+
+        // localStorage から時刻表・遅延テスト設定・ODPT設定を一括同期
+        function syncFromLocalStorage(shouldRender = true) {
+            // 1. 時刻表データの読み込み（timetable.html で保存されたキーを優先順に探索）
+            for (const key of STORAGE_KEYS.TIMETABLE_LIST) {
+                try {
+                    const raw = localStorage.getItem(key);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            BUS_TIMETABLE_DATA = parsed;
+                            isTimetableLoaded = true;
+                            break;
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            // 2. 遅延テスト設定の読み込み（URLハッシュ優先 → localStorage）
+            let loadedDelayTest = null;
+            try {
+                if (location.hash && location.hash.includes('delayTest=')) {
+                    const m = location.hash.match(/delayTest=([^&]+)/);
+                    if (m && m[1]) {
+                        const parsed = JSON.parse(base64ToUtf8Safe(decodeURIComponent(m[1])));
+                        if (parsed && typeof parsed === 'object') {
+                            loadedDelayTest = parsed;
+                            try { localStorage.setItem(STORAGE_KEYS.DELAY_TEST, JSON.stringify(parsed)); } catch (e) {}
+                        }
+                    }
+                }
+            } catch (e) {}
+
+            if (!loadedDelayTest) {
+                try {
+                    const rawTest = localStorage.getItem(STORAGE_KEYS.DELAY_TEST);
+                    if (rawTest) loadedDelayTest = JSON.parse(rawTest);
+                } catch (e) {}
+            }
+
+            if (loadedDelayTest && typeof loadedDelayTest === 'object') {
+                customDelayTestConfig = {
+                    enabled: !!loadedDelayTest.enabled,
+                    preset: loadedDelayTest.preset || 'mixed',
+                    uniformMinutes: typeof loadedDelayTest.uniformMinutes === 'number' ? loadedDelayTest.uniformMinutes : 5,
+                    overrides: loadedDelayTest.overrides || {}
+                };
+            } else {
+                customDelayTestConfig = { enabled: false, preset: 'mixed', uniformMinutes: 5, overrides: {} };
+            }
+
+            // 互換形式（bus_delay_settings）が保存されている場合も読み込み
+            try {
+                const rawLegacy = localStorage.getItem(STORAGE_KEYS.DELAY_LEGACY);
+                if (rawLegacy) {
+                    const parsedLegacy = JSON.parse(rawLegacy);
+                    legacyDelayConfig = {
+                        globalDelayMin: Number(parsedLegacy.globalDelayMin || parsedLegacy.delayMinutes || 0),
+                        routeDelays: parsedLegacy.routeDelays || {},
+                        tripDelays: parsedLegacy.tripDelays || {}
+                    };
+                } else {
+                    legacyDelayConfig = { globalDelayMin: 0, routeDelays: {}, tripDelays: {} };
+                }
+            } catch (e) {
+                legacyDelayConfig = { globalDelayMin: 0, routeDelays: {}, tripDelays: {} };
+            }
+
+            const hasLegacyActive = (
+                legacyDelayConfig.globalDelayMin > 0 ||
+                Object.keys(legacyDelayConfig.routeDelays).length > 0 ||
+                Object.keys(legacyDelayConfig.tripDelays).length > 0
+            );
+            odptRealtimeState.demoMode = !!(customDelayTestConfig.enabled || hasLegacyActive);
+
+            // 3. timetable.html 側で保存された ODPT API設定・静的GTFSマッピングを同期
+            loadSavedOdptConfig();
+
+            if (shouldRender) {
+                renderAllSections(new Date());
+            }
+        }
+
+        // timetable.html から時刻表データ（および埋め込み設定）を自動取得
+        async function fetchTimetableFromRemote(forceOverwrite = false) {
+            const urlsToTry = [TIMETABLE_SOURCE_URL, 'timetable.html'];
+
+            for (const url of urlsToTry) {
+                try {
+                    const res = await fetch(url, { cache: 'no-store' });
+                    if (!res.ok) continue;
+                    const htmlText = await res.text();
+
+                    // 時刻表JSONブロックの抽出
+                    const match = htmlText.match(/<script[^>]*id=["']bus-timetable-data["'][^>]*>([\s\S]*?)<\/script>/i);
+                    if (match && match[1]) {
+                        const parsed = JSON.parse(match[1]);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            // localStorage 側に管理画面で編集済みのローカルデータがない場合、または初回取得時に適用
+                            const hasLocalEdited = STORAGE_KEYS.TIMETABLE_LIST.some(k => {
+                                try {
+                                    const v = localStorage.getItem(k);
+                                    return v && JSON.parse(v).length > 0;
+                                } catch (e) { return false; }
+                            });
+
+                            if (!hasLocalEdited || forceOverwrite || !isTimetableLoaded) {
+                                BUS_TIMETABLE_DATA = parsed;
+                                isTimetableLoaded = true;
+                            }
+                        }
+                    }
+
+                    // timetable.html 内に埋め込み遅延テスト設定があれば同期
+                    const delayMatch = htmlText.match(/<script[^>]*id=["']bus-delay-test-data["'][^>]*>([\s\S]*?)<\/script>/i);
+                    if (delayMatch && delayMatch[1]) {
+                        try {
+                            const dParsed = JSON.parse(delayMatch[1]);
+                            if (dParsed && typeof dParsed === 'object' && !localStorage.getItem(STORAGE_KEYS.DELAY_TEST)) {
+                                customDelayTestConfig = {
+                                    enabled: !!dParsed.enabled,
+                                    preset: dParsed.preset || 'mixed',
+                                    uniformMinutes: typeof dParsed.uniformMinutes === 'number' ? dParsed.uniformMinutes : 5,
+                                    overrides: dParsed.overrides || {}
+                                };
+                                odptRealtimeState.demoMode = customDelayTestConfig.enabled;
+                            }
+                        } catch (e) {}
+                    }
+
+                    renderAllSections(new Date());
+                    return;
+                } catch (e) {
+                    // 次の候補URLへフォールバック
+                }
+            }
+        }
+
+        // timetable.html からの postMessage 受信
+        window.addEventListener('message', function(event) {
+            if (!event || !event.data) return;
+            if (event.data.type === 'SOKA_BUS_TIMETABLE_DATA' && Array.isArray(event.data.data) && event.data.data.length > 0) {
+                BUS_TIMETABLE_DATA = event.data.data;
+                isTimetableLoaded = true;
+                try { localStorage.setItem(STORAGE_KEYS.TIMETABLE_LIST[0], JSON.stringify(event.data.data)); } catch (e) {}
+                renderAllSections(new Date());
+            } else if (event.data.type === 'SOKA_BUS_DELAY_TEST_CONFIG' && event.data.config) {
+                try { localStorage.setItem(STORAGE_KEYS.DELAY_TEST, JSON.stringify(event.data.config)); } catch (e) {}
+                syncFromLocalStorage(true);
+            } else if (event.data.type === 'SOKA_BUS_ODPT_CONFIG' && event.data.config) {
+                try { localStorage.setItem(STORAGE_KEYS.ODPT_CFG, JSON.stringify(event.data.config)); } catch (e) {}
+                syncFromLocalStorage(true);
+                fetchOdptRealtime();
+            }
+        });
+
+        // ============================================================
+        // ODPT (公共交通オープンデータセンター) GTFS-RT Protobuf デコーダ
+        // ============================================================
+        class GtfsRtDecoder {
+            constructor(buffer) {
+                this.view = new Uint8Array(buffer);
+                this.pos = 0;
+                this.len = this.view.length;
+                this.textDecoder = new TextDecoder('utf-8');
+            }
+            readVarintBigInt() {
+                let result = 0n;
+                let shift = 0n;
+                while (this.pos < this.len) {
+                    const b = BigInt(this.view[this.pos++]);
+                    result |= (b & 0x7fn) << shift;
+                    if ((b & 0x80n) === 0n) return result;
+                    shift += 7n;
+                }
+                throw new Error('Unexpected EOF in protobuf varint');
+            }
+            readVarint() { return Number(this.readVarintBigInt()); }
+            readInt32() { return Number(BigInt.asIntN(32, this.readVarintBigInt())); }
+            readInt64() { return Number(BigInt.asIntN(64, this.readVarintBigInt())); }
+            readString() {
+                const size = this.readVarint();
+                const start = this.pos;
+                const end = Math.min(this.pos + size, this.len);
+                this.pos = end;
+                return this.textDecoder.decode(this.view.subarray(start, end));
+            }
+            readMessage(fn) {
+                const size = this.readVarint();
+                const end = Math.min(this.pos + size, this.len);
+                const res = fn.call(this, end);
+                this.pos = end;
+                return res;
+            }
+            skipField(wireType) {
+                if (wireType === 0) this.readVarintBigInt();
+                else if (wireType === 1) this.pos += 8;
+                else if (wireType === 2) { const size = this.readVarint(); this.pos += size; }
+                else if (wireType === 5) this.pos += 4;
+                else throw new Error('Unsupported wireType: ' + wireType);
+            }
+            decodeFeedMessage() {
+                const msg = { header: null, entity: [] };
+                while (this.pos < this.len) {
+                    const tag = this.readVarint();
+                    const field = tag >>> 3;
+                    const wire = tag & 7;
+                    if (field === 1 && wire === 2) msg.header = this.readMessage(this.decodeFeedHeader);
+                    else if (field === 2 && wire === 2) msg.entity.push(this.readMessage(this.decodeFeedEntity));
+                    else this.skipField(wire);
+                }
+                return msg;
+            }
+            decodeFeedHeader(end) {
+                const h = { version: '', incrementality: 0, timestamp: 0 };
+                while (this.pos < end) {
+                    const tag = this.readVarint();
+                    const field = tag >>> 3;
+                    const wire = tag & 7;
+                    if (field === 1 && wire === 2) h.version = this.readString();
+                    else if (field === 2 && wire === 0) h.incrementality = this.readVarint();
+                    else if (field === 3 && wire === 0) h.timestamp = this.readInt64();
+                    else this.skipField(wire);
+                }
+                return h;
+            }
+            decodeFeedEntity(end) {
+                const ent = { id: '', isDeleted: false, tripUpdate: null, vehicle: null, alert: null };
+                while (this.pos < end) {
+                    const tag = this.readVarint();
+                    const field = tag >>> 3;
+                    const wire = tag & 7;
+                    if (field === 1 && wire === 2) ent.id = this.readString();
+                    else if (field === 2 && wire === 0) ent.isDeleted = this.readVarint() !== 0;
+                    else if (field === 3 && wire === 2) ent.tripUpdate = this.readMessage(this.decodeTripUpdate);
+                    else if (field === 5 && wire === 2) ent.alert = this.readMessage(this.decodeAlert);
+                    else this.skipField(wire);
+                }
+                return ent;
+            }
+            decodeTripUpdate(end) {
+                const tu = { trip: null, stopTimeUpdate: [], vehicle: null, timestamp: 0, delay: null };
+                while (this.pos < end) {
+                    const tag = this.readVarint();
+                    const field = tag >>> 3;
+                    const wire = tag & 7;
+                    if (field === 1 && wire === 2) tu.trip = this.readMessage(this.decodeTripDescriptor);
+                    else if (field === 2 && wire === 2) tu.stopTimeUpdate.push(this.readMessage(this.decodeStopTimeUpdate));
+                    else if (field === 3 && wire === 2) tu.vehicle = this.readMessage(this.decodeVehicleDescriptor);
+                    else if (field === 4 && wire === 0) tu.timestamp = this.readInt64();
+                    else if (field === 5 && wire === 0) tu.delay = this.readInt32();
+                    else this.skipField(wire);
+                }
+                return tu;
+            }
+            decodeTripDescriptor(end) {
+                const td = { tripId: '', startTime: '', startDate: '', scheduleRelationship: 0, routeId: '', directionId: null };
+                while (this.pos < end) {
+                    const tag = this.readVarint();
+                    const field = tag >>> 3;
+                    const wire = tag & 7;
+                    if (field === 1 && wire === 2) td.tripId = this.readString();
+                    else if (field === 2 && wire === 2) td.startTime = this.readString();
+                    else if (field === 3 && wire === 2) td.startDate = this.readString();
+                    else if (field === 4 && wire === 0) td.scheduleRelationship = this.readVarint();
+                    else if (field === 5 && wire === 2) td.routeId = this.readString();
+                    else if (field === 6 && wire === 0) td.directionId = this.readVarint();
+                    else this.skipField(wire);
+                }
+                return td;
+            }
+            decodeStopTimeUpdate(end) {
+                const stu = { stopSequence: null, arrival: null, departure: null, stopId: '', scheduleRelationship: 0 };
+                while (this.pos < end) {
+                    const tag = this.readVarint();
+                    const field = tag >>> 3;
+                    const wire = tag & 7;
+                    if (field === 1 && wire === 0) stu.stopSequence = this.readVarint();
+                    else if (field === 2 && wire === 2) stu.arrival = this.readMessage(this.decodeStopTimeEvent);
+                    else if (field === 3 && wire === 2) stu.departure = this.readMessage(this.decodeStopTimeEvent);
+                    else if (field === 4 && wire === 2) stu.stopId = this.readString();
+                    else if (field === 5 && wire === 0) stu.scheduleRelationship = this.readVarint();
+                    else this.skipField(wire);
+                }
+                return stu;
+            }
+            decodeStopTimeEvent(end) {
+                const ev = { delay: null, time: null, uncertainty: null };
+                while (this.pos < end) {
+                    const tag = this.readVarint();
+                    const field = tag >>> 3;
+                    const wire = tag & 7;
+                    if (field === 1 && wire === 0) ev.delay = this.readInt32();
+                    else if (field === 2 && wire === 0) ev.time = this.readInt64();
+                    else if (field === 3 && wire === 0) ev.uncertainty = this.readInt32();
+                    else this.skipField(wire);
+                }
+                return ev;
+            }
+            decodeVehicleDescriptor(end) {
+                const vd = { id: '', label: '', licensePlate: '' };
+                while (this.pos < end) {
+                    const tag = this.readVarint();
+                    const field = tag >>> 3;
+                    const wire = tag & 7;
+                    if (field === 1 && wire === 2) vd.id = this.readString();
+                    else if (field === 2 && wire === 2) vd.label = this.readString();
+                    else if (field === 3 && wire === 2) vd.licensePlate = this.readString();
+                    else this.skipField(wire);
+                }
+                return vd;
+            }
+            decodeAlert(end) {
+                const al = { informedEntity: [], headerText: '', descriptionText: '' };
+                while (this.pos < end) {
+                    const tag = this.readVarint();
+                    const field = tag >>> 3;
+                    const wire = tag & 7;
+                    if (field === 5 && wire === 2) al.informedEntity.push(this.readMessage(this.decodeEntitySelector));
+                    else if (field === 10 && wire === 2) al.headerText = this.readMessage(this.decodeTranslatedString);
+                    else if (field === 11 && wire === 2) al.descriptionText = this.readMessage(this.decodeTranslatedString);
+                    else this.skipField(wire);
+                }
+                return al;
+            }
+            decodeEntitySelector(end) {
+                const es = { routeId: '', stopId: '' };
+                while (this.pos < end) {
+                    const tag = this.readVarint();
+                    const field = tag >>> 3;
+                    const wire = tag & 7;
+                    if (field === 2 && wire === 2) es.routeId = this.readString();
+                    else if (field === 5 && wire === 2) es.stopId = this.readString();
+                    else this.skipField(wire);
+                }
+                return es;
+            }
+            decodeTranslatedString(end) {
+                let text = '';
+                while (this.pos < end) {
+                    const tag = this.readVarint();
+                    const field = tag >>> 3;
+                    const wire = tag & 7;
+                    if (field === 1 && wire === 2) {
+                        const t = this.readMessage(function(subEnd) {
+                            let s = '';
+                            while (this.pos < subEnd) {
+                                const tg = this.readVarint();
+                                if ((tg >>> 3) === 1 && (tg & 7) === 2) s = this.readString();
+                                else this.skipField(tg & 7);
+                            }
+                            return s;
+                        });
+                        if (t && !text) text = t;
+                    } else this.skipField(wire);
+                }
+                return text;
+            }
+        }
+
+        // ============================================================
+        // ODPT リアルタイム連携・遅延マッチングエンジン（バックグラウンド自動動作）
+        // ============================================================
+        const ODPT_TRIP_UPDATE_ENDPOINT = 'https://api.odpt.org/api/v4/gtfs/realtime/odpt_NishiTokyoBus_NTBus_trip_update';
+        const ODPT_ALERT_ENDPOINT       = 'https://api.odpt.org/api/v4/gtfs/realtime/odpt_NishiTokyoBus_NTBus_alert';
+
+        let odptConfig = {
+            token: '',
+            fetchMode: 'auto',
+            proxyUrl: ''
+        };
+
+        let odptRealtimeState = {
+            tripUpdates: [],
+            alerts: [],
+            demoMode: false
+        };
+
+        let gtfsStaticMapping = {
+            loadedAt: null,
+            stopIdsByTarget: {},
+            stopNameById: {},
+            routeShortById: {},
+            tripsById: {}
+        };
+
+        function loadSavedOdptConfig() {
+            try {
+                const rawCfg = localStorage.getItem(STORAGE_KEYS.ODPT_CFG);
+                if (rawCfg) {
+                    const parsed = JSON.parse(rawCfg);
+                    odptConfig = {
+                        token: parsed.token || '',
+                        fetchMode: parsed.fetchMode || 'auto',
+                        proxyUrl: parsed.proxyUrl || ''
+                    };
+                }
+                const rawMap = localStorage.getItem(STORAGE_KEYS.GTFS_MAPPING);
+                if (rawMap) {
+                    const m = JSON.parse(rawMap);
+                    if (m && m.stopIdsByTarget) gtfsStaticMapping = m;
+                }
+            } catch (e) {}
+        }
+
+        async function fetchWithOdptFallback(directUrl, proxyQueryEndpoint) {
+            const mode = odptConfig.fetchMode || 'auto';
+            const proxyBase = (odptConfig.proxyUrl || '').trim();
+
+            if (mode === 'proxy') {
+                if (!proxyBase) throw new Error('プロキシURL未指定');
+                const sep = proxyBase.includes('?') ? '&' : '?';
+                const tokenPart = odptConfig.token ? `&token=${encodeURIComponent(odptConfig.token)}` : '';
+                const target = proxyQueryEndpoint ? `${proxyBase}${sep}target=${encodeURIComponent(proxyQueryEndpoint)}${tokenPart}` : proxyBase;
+                const res = await fetch(target);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return await res.arrayBuffer();
+            }
+
+            try {
+                const res = await fetch(directUrl);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return await res.arrayBuffer();
+            } catch (err) {
+                if (mode === 'auto' && proxyBase) {
+                    const sep = proxyBase.includes('?') ? '&' : '?';
+                    const tokenPart = odptConfig.token ? `&token=${encodeURIComponent(odptConfig.token)}` : '';
+                    const target = proxyQueryEndpoint ? `${proxyBase}${sep}target=${encodeURIComponent(proxyQueryEndpoint)}${tokenPart}` : proxyBase;
+                    const res2 = await fetch(target);
+                    if (!res2.ok) throw new Error(`HTTP ${res2.status}`);
+                    return await res2.arrayBuffer();
+                }
+                throw err;
+            }
+        }
+
+        async function fetchOdptRealtime() {
+            if (odptRealtimeState.demoMode) {
+                renderAllSections(new Date());
+                return;
+            }
+
+            const token = (odptConfig.token || '').trim();
+            if (!token && !(odptConfig.fetchMode === 'proxy' && odptConfig.proxyUrl)) {
+                odptRealtimeState.tripUpdates = [];
+                odptRealtimeState.alerts = [];
+                return;
+            }
+
+            try {
+                const tuUrl = `${ODPT_TRIP_UPDATE_ENDPOINT}?acl:consumerKey=${encodeURIComponent(token)}`;
+                const buf = await fetchWithOdptFallback(tuUrl, 'trip_update');
+                const decoder = new GtfsRtDecoder(buf);
+                const feed = decoder.decodeFeedMessage();
+
+                const tripUpdates = [];
+                const alerts = [];
+                (feed.entity || []).forEach(ent => {
+                    if (ent.isDeleted) return;
+                    if (ent.tripUpdate) tripUpdates.push(ent.tripUpdate);
+                    if (ent.alert) alerts.push(ent.alert);
+                });
+
+                try {
+                    const alUrl = `${ODPT_ALERT_ENDPOINT}?acl:consumerKey=${encodeURIComponent(token)}`;
+                    const alBuf = await fetchWithOdptFallback(alUrl, 'alert');
+                    const alFeed = new GtfsRtDecoder(alBuf).decodeFeedMessage();
+                    (alFeed.entity || []).forEach(ent => {
+                        if (!ent.isDeleted && ent.alert) alerts.push(ent.alert);
+                    });
+                } catch (e) {}
+
+                odptRealtimeState.tripUpdates = tripUpdates;
+                odptRealtimeState.alerts = alerts;
+                updateBoardStatus(alerts.length > 0 ? 'warning' : 'normal');
+                renderAllSections(new Date());
+            } catch (err) {
+                console.warn('ODPT リアルタイム取得エラー:', err);
+            }
+        }
+
+        // 遅延テスト設定に基づく個別便の遅延・運休計算（timetable.html の設定と完全連動）
+        function getDelayTestResultForBus(targetStopName, dep, depIdxInWindow, now) {
+            if (!odptRealtimeState.demoMode) return null;
+
+            // 1. 互換形式（bus_delay_settings: globalDelayMin / routeDelays / tripDelays）の判定
+            const tripKeyUnderscore = `${targetStopName}_${dep.time}_${dep.route_id}`;
+            if (legacyDelayConfig.tripDelays && legacyDelayConfig.tripDelays[tripKeyUnderscore] != null) {
+                const dMin = Number(legacyDelayConfig.tripDelays[tripKeyUnderscore]) || 0;
+                return buildRealtimeResult(dMin * 60, false, dep.time, now);
+            }
+            if (legacyDelayConfig.routeDelays && legacyDelayConfig.routeDelays[dep.route_id] != null) {
+                const dMin = Number(legacyDelayConfig.routeDelays[dep.route_id]) || 0;
+                return buildRealtimeResult(dMin * 60, false, dep.time, now);
+            }
+            if (legacyDelayConfig.globalDelayMin > 0 && !customDelayTestConfig.enabled) {
+                return buildRealtimeResult(legacyDelayConfig.globalDelayMin * 60, false, dep.time, now);
+            }
+
+            // 2. timetable.html 標準形式（soka_bus_delay_test_config_v1）の判定
+            if (!customDelayTestConfig.enabled) return null;
+
+            const sampleDelays = [180, 360, 0, 120, 480];
+            const preset = customDelayTestConfig.preset || 'mixed';
+            const uniformSec = Math.max(0, (typeof customDelayTestConfig.uniformMinutes === 'number' ? customDelayTestConfig.uniformMinutes : 5) * 60);
+            const overrides = customDelayTestConfig.overrides || {};
+
+            const ovKeyPipe = `${targetStopName}|${dep.time}|${dep.route_id}`;
+            const hasOverride = Object.prototype.hasOwnProperty.call(overrides, ovKeyPipe) || Object.prototype.hasOwnProperty.call(overrides, tripKeyUnderscore);
+            const ovVal = Object.prototype.hasOwnProperty.call(overrides, ovKeyPipe) ? overrides[ovKeyPipe] : overrides[tripKeyUnderscore];
+
+            if (hasOverride) {
+                if (ovVal === 'CANCELED') {
+                    return buildRealtimeResult(0, true, dep.time, now);
+                }
+                const delaySec = Number(ovVal) || 0;
+                return buildRealtimeResult(delaySec, false, dep.time, now);
+            }
+
+            if (preset === 'uniform') {
+                return buildRealtimeResult(uniformSec, false, dep.time, now);
+            }
+            if (preset === 'mixed') {
+                const delaySec = sampleDelays[depIdxInWindow % sampleDelays.length];
+                return buildRealtimeResult(delaySec, false, dep.time, now);
+            }
+            // custom_only: 個別指定のない便はテスト対象外
+            return null;
+        }
+
+        function normalizeRouteName(r) {
+            if (!r) return '';
+            return r.replace(/[Ａ-Ｚａ-ｚ０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+                    .replace(/\s+/g, '')
+                    .trim();
+        }
+
+        function formatUnixToHHMM(unixSec) {
+            const d = new Date(unixSec * 1000);
+            return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        }
+
+        function timeStrToMinutes(hhmm) {
+            const [h, m] = hhmm.split(':').map(Number);
+            return h * 60 + m;
+        }
+
+        function findRealtimeInfoForBus(targetStopName, dep, depIdxInWindow, now) {
+            // 遅延テストモードが有効な場合はテスト設定を最優先適用
+            if (odptRealtimeState.demoMode) {
+                return getDelayTestResultForBus(targetStopName, dep, depIdxInWindow, now);
+            }
+
+            const updates = odptRealtimeState.tripUpdates;
+            if (!updates || updates.length === 0) return null;
+
+            const normDepRoute = normalizeRouteName(dep.route_id);
+            const depMin = timeStrToMinutes(dep.time);
+            const mappedStopIds = new Set((gtfsStaticMapping.stopIdsByTarget && gtfsStaticMapping.stopIdsByTarget[targetStopName]) || []);
+
+            let bestMatch = null;
+            let bestScore = 0;
+
+            for (let i = 0; i < updates.length; i++) {
+                const tu = updates[i];
+                if (!tu || !tu.trip) continue;
+
+                const tripId = tu.trip.tripId || '';
+                const mappedTrip = gtfsStaticMapping.tripsById && gtfsStaticMapping.tripsById[tripId];
+
+                const tuRawRoute = (mappedTrip && mappedTrip.r) || gtfsStaticMapping.routeShortById[tu.trip.routeId] || tu.trip.routeId || '';
+                const normTuRoute = normalizeRouteName(tuRawRoute);
+                const routeMatches = normTuRoute && (
+                    normTuRoute === normDepRoute ||
+                    normTuRoute.includes(normDepRoute) ||
+                    normDepRoute.includes(normTuRoute)
+                );
+
+                // 静的GTFS (trip_id + stop_id + 時刻) 完全一致
+                if (mappedTrip && mappedStopIds.size > 0) {
+                    let matchedStopId = null;
+                    for (const sId of mappedStopIds) {
+                        if (mappedTrip.s[sId] === dep.time) {
+                            matchedStopId = sId;
+                            break;
+                        }
+                    }
+                    if (matchedStopId) {
+                        const delaySec = extractDelayForStop(tu, matchedStopId);
+                        return buildRealtimeResult(delaySec, tu.trip.scheduleRelationship === 3, dep.time, now);
+                    }
+                }
+
+                // stopTimeUpdate の (time - delay) 逆算 & stop_id/route_id 照合
+                let candidateDelay = null;
+                let score = 0;
+                const stus = tu.stopTimeUpdate || [];
+
+                for (let j = 0; j < stus.length; j++) {
+                    const stu = stus[j];
+                    const ev = stu.departure || stu.arrival;
+                    if (!ev) continue;
+
+                    const stuDelay = (ev.delay !== null && ev.delay !== undefined) ? ev.delay : (tu.delay !== null ? tu.delay : 0);
+                    const stopIdMatches = mappedStopIds.size > 0 && mappedStopIds.has(stu.stopId);
+
+                    if (ev.time) {
+                        const scheduledHHMM = formatUnixToHHMM(ev.time - stuDelay);
+                        const diffM = Math.abs(timeStrToMinutes(scheduledHHMM) - depMin);
+                        if (stopIdMatches && diffM <= 1) {
+                            score = 100;
+                            candidateDelay = stuDelay;
+                            break;
+                        } else if (routeMatches && diffM === 0) {
+                            if (score < 80) {
+                                score = 80;
+                                candidateDelay = stuDelay;
+                            }
+                        }
+                    } else if (stopIdMatches && stu.arrival === null && stu.departure === null && tu.delay !== null) {
+                        score = 60;
+                        candidateDelay = tu.delay;
+                    }
+                }
+
+                if (score === 0 && routeMatches && tu.trip.startTime) {
+                    const startHHMM = tu.trip.startTime.slice(0, 5);
+                    const startDiff = depMin - timeStrToMinutes(startHHMM);
+                    if (startDiff >= 0 && startDiff <= 8) {
+                        score = startDiff === 0 ? 75 : 50;
+                        candidateDelay = extractDelayForStop(tu, null);
+                    }
+                }
+
+                if (score > bestScore && candidateDelay !== null) {
+                    bestScore = score;
+                    bestMatch = buildRealtimeResult(candidateDelay, tu.trip.scheduleRelationship === 3, dep.time, now);
+                }
+            }
+
+            return bestMatch;
+        }
+
+        function extractDelayForStop(tu, preferredStopId) {
+            const stus = tu.stopTimeUpdate || [];
+            if (preferredStopId) {
+                const exact = stus.find(s => s.stopId === preferredStopId);
+                if (exact) {
+                    const ev = exact.departure || exact.arrival;
+                    if (ev && ev.delay !== null && ev.delay !== undefined) return ev.delay;
+                }
+            }
+            for (let i = stus.length - 1; i >= 0; i--) {
+                const ev = stus[i].departure || stus[i].arrival;
+                if (ev && ev.delay !== null && ev.delay !== undefined) return ev.delay;
+            }
+            return tu.delay !== null && tu.delay !== undefined ? tu.delay : 0;
+        }
+
+        function buildRealtimeResult(delaySec, isCanceled, scheduledHHMM, now) {
+            const delayMin = delaySec >= 30 ? Math.max(1, Math.round(delaySec / 60)) : 0;
+            const [hh, mm] = scheduledHHMM.split(':').map(Number);
+            const predDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0);
+            predDate.setSeconds(predDate.getSeconds() + Math.max(0, delaySec));
+            const predictedTimeStr = String(predDate.getHours()).padStart(2, '0') + ':' + String(predDate.getMinutes()).padStart(2, '0');
+            return {
+                matched: true,
+                delaySec,
+                delayMin,
+                isCanceled,
+                predictedTimeStr
+            };
+        }
+
+        let currentBoardStatus = 'normal';
+        function updateBoardStatus(status) {
+            currentBoardStatus = status;
+        }
+
+        // ============================================================
+        // 運行情報ロジック（時間帯・曜日自動判定・実時刻表データ連動）
+        // ============================================================
+        let currentMainMode = 'from_campus'; // 'to_campus' (登校) または 'from_campus' (下校)
+        let currentFilter   = 'all';
+        let isUserManualMode = false;        // ユーザーが手動で登下校を切り替えたフラグ
+        let lastAutoModePeriod = '';         // 'morning' | 'afternoon'
+        let userDayOverride = 'auto';        // 'auto' | 'weekday' | 'saturday' | 'sunday_holiday'
+
+        const DAY_NAMES = ['日', '月', '火', '水', '木', '金', '土'];
+        function getEffectiveDayType(now) {
+            if (userDayOverride !== 'auto') {
+                return userDayOverride;
+            }
+            const day = now.getDay();
+            if (day === 0) return 'sunday_holiday';
+            if (day === 6) return 'saturday';
+            return 'weekday';
+        }
+
+        function getDayTypeLabel(dayType) {
+            if (dayType === 'sunday_holiday') return '日曜・祝日ダイヤ';
+            if (dayType === 'saturday') return '土曜ダイヤ';
+            return '平日ダイヤ';
+        }
+
+        function setDayOverride(type) {
+            userDayOverride = type;
+            document.querySelectorAll('.day-switch-btn').forEach(btn => btn.classList.remove('active'));
+            if (type === 'auto') document.getElementById('btn-day-auto').classList.add('active');
+            if (type === 'weekday') document.getElementById('btn-day-weekday').classList.add('active');
+            if (type === 'saturday') document.getElementById('btn-day-saturday').classList.add('active');
+            if (type === 'sunday_holiday') document.getElementById('btn-day-sunday').classList.add('active');
+
+            const now = new Date();
+            updateDayIndicator(now);
+            renderAllSections(now);
+        }
+
+        function updateDayIndicator(now) {
+            const effectiveDay = getEffectiveDayType(now);
+            const label = getDayTypeLabel(effectiveDay);
+            const actualDayName = DAY_NAMES[now.getDay()];
+
+            document.getElementById('day-type-display').textContent = label;
+            const autoLabel = document.getElementById('day-auto-label');
+            if (userDayOverride === 'auto') {
+                autoLabel.textContent = `現在: ${actualDayName}曜日 (自動判定)`;
+            } else {
+                autoLabel.textContent = `手動指定中 (現在: ${actualDayName}曜)`;
+            }
+        }
+
+        const gateMeta = {
+            main:  { id: 'main',  targetStopName: '創価大正門東京富士美術館', name: '創価大学 正門', engName: 'Soka Univ. Main Gate',  desc: '富士美術館前 / 直通急行便・ひ02・16号01・高月03' },
+            sodai: { id: 'sodai', targetStopName: '創価大学創大門',         name: '創価大学 創大門', engName: 'Soka Univ. Sodai Gate', desc: '理工・看護棟側 / 16号06・ひ04' },
+            eiko:  { id: 'eiko',  targetStopName: '創価大学栄光門',         name: '創価大学 栄光門', engName: 'Soka Univ. Eiko Gate',  desc: '栄光館・体育館側 / 16号06・ひ04' }
+        };
+
+        const stationMeta = {
+            jr:   { id: 'jr',   targetStopName: '八王子駅北口', name: 'JR八王子駅 北口 発', desc: '14番のりば（〜12:29）/ 11・12番のりば（12:30〜）' },
+            keio: { id: 'keio', targetStopName: '京王八王子駅', name: '京王八王子駅 発',   desc: '4番のりば（全便4番のりばから発車）' }
+        };
+
+        const campusFacilities = [
+            { id: "global_square",   name: "中央教育棟 ",                   walk: { main:{min:8,dist:550}, sodai:{min:4,dist:300}, eiko:{min:5,dist:350} } },
+            { id: "honbu_m",         name: "本部棟 (M棟)",                   walk: { main:{min:11,dist:900},sodai:{min:8,dist:600}, eiko:{min:4,dist:270} } },
+            { id: "gym",             name: "総合体育館",                     walk: { main:{min:15,dist:1100},sodai:{min:12,dist:900}, eiko:{min:6,dist:450} } },
+            { id: "student_center",  name: "学生センター",                   walk: { main:{min:13,dist:950},  sodai:{min:5,dist:350}, eiko:{min:8,dist:550} } },
+            { id: "student_hall_jishu", name: "学生ホール・時習館",          walk: { main:{min:5,dist:450},  sodai:{min:9,dist:600}, eiko:{min:7,dist:550} } },
+            { id: "nursing_n",       name: "看護学部棟 (N棟)",               walk: { main:{min:13,dist:950}, sodai:{min:4,dist:270}, eiko:{min:9,dist:650} } },
+            { id: "library",         name: "中央図書館",                     walk: { main:{min:4,dist:300}, sodai:{min:7,dist:500}, eiko:{min:10,dist:700} } },
+            { id: "ikeda_hall",      name: "池田記念講堂",                   walk: { main:{min:4,dist:300}, sodai:{min:7,dist:500}, eiko:{min:10,dist:700} } },
+            { id: "humanities_c",    name: "文系校舎 (C棟)",                 walk: { main:{min:9,dist:750}, sodai:{min:12,dist:950}, eiko:{min:3,dist:280} } },
+            { id: "education_d",     name: "教育学部棟 (B棟)",               walk: { main:{min:5,dist:400}, sodai:{min:8,dist:600}, eiko:{min:7,dist:550} } },
+            { id: "education_ba",    name: "教育学部教員室 (BA棟)",          walk: { main:{min:5,dist:400}, sodai:{min:8,dist:600}, eiko:{min:7,dist:550} } },
+            { id: "grad_v",          name: "教職大学院棟 (V棟)",             walk: { main:{min:5,dist:400}, sodai:{min:8,dist:600}, eiko:{min:7,dist:550} } },
+            { id: "sci_e",           name: "理工学部棟 (E棟)",               walk: { main:{min:2,dist:130}, sodai:{min:10,dist:700}, eiko:{min:11,dist:750}} },
+        ];
+
+        let selectedFacility = campusFacilities[0];
+
+        function getRouteClass(routeId) {
+            if (routeId.includes('直通') || routeId.includes('急行')) return 'route-direct';
+            if (routeId.includes('ひ')) return 'route-tunnel';
+            if (routeId.includes('16号')) return 'route-standard';
+            return 'route-local';
+        }
+
+        // ヘッダー（モード切り替え）の自動切替＆配置制御
+        function updateModeOrderAndDefault(now, force = false) {
+            const hour = now.getHours();
+            const minute = now.getMinutes();
+            const currentTotalMin = hour * 60 + minute;
+
+            const isMorning = (currentTotalMin >= 1 && currentTotalMin <= 720);
+            const currentPeriod = isMorning ? 'morning' : 'afternoon';
+
+            if (force || currentPeriod !== lastAutoModePeriod) {
+                lastAutoModePeriod = currentPeriod;
+
+                const nav = document.getElementById('mode-switch-nav');
+                const btnToCampus = document.getElementById('btn-mode-to-campus');
+                const btnFromCampus = document.getElementById('btn-mode-from-campus');
+
+                if (isMorning) {
+                    nav.insertBefore(btnToCampus, btnFromCampus);
+                    if (!isUserManualMode || force) {
+                        switchMainMode('to_campus', false);
+                    }
+                } else {
+                    nav.insertBefore(btnFromCampus, btnToCampus);
+                    if (!isUserManualMode || force) {
+                        switchMainMode('from_campus', false);
+                    }
+                }
+            }
+        }
+
+        function switchMainMode(mode, isManual = false) {
+            if (isManual) {
+                isUserManualMode = true;
+            }
+            currentMainMode = mode;
+            currentFilter   = 'all';
+
+            document.getElementById('btn-mode-from-campus').classList.toggle('active', mode === 'from_campus');
+            document.getElementById('btn-mode-to-campus').classList.toggle('active', mode === 'to_campus');
+
+            const isFromCampus = (mode === 'from_campus');
+            document.getElementById('facility-selector-card').style.display = isFromCampus ? 'flex' : 'none';
+            document.getElementById('station-alert-banner').style.display = isFromCampus ? 'none' : 'flex';
+            document.getElementById('station-dest-guide').style.display = isFromCampus ? 'none' : 'grid';
+
+            const operatorLabel = document.getElementById('operator-label');
+            const boardTitle   = document.getElementById('board-title');
+            const footerDesc   = document.getElementById('footer-desc');
+
+            if (isFromCampus) {
+                operatorLabel.textContent = '創価大学 西東京バス運行情報案内';
+                boardTitle.innerHTML = '創価大学 ➜ 八王子駅・拝島方面 運行情報 <span class="eng">Soka University ➜ Station</span>';
+                footerDesc.textContent = '創価大学 西東京バス運行情報案内（西東京バス 正門・創大門・栄光門対応）';
+            } else {
+                operatorLabel.textContent = '西東京バス 創価大学アクセス案内';
+                boardTitle.innerHTML = '八王子駅・京王八王子駅発 ➜ 創価大学 運行情報 <span class="eng">Hachioji Stations ➜ Soka University</span>';
+                footerDesc.textContent = '創価大学 西東京バス運行情報案内（JR八王子駅北口・京王八王子駅対応）';
+                updatePlatformAlert(new Date());
+            }
+
+            renderFilterTabs();
+            renderAllSections(new Date());
+        }
+
+        function initFacilitySelect() {
+            const select = document.getElementById('facility-select');
+            select.innerHTML = '';
+            campusFacilities.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.id;
+                opt.textContent = item.name;
+                select.appendChild(opt);
+            });
+            updateFacilityDistancePills();
+        }
+
+        function onFacilityChange() {
+            const select = document.getElementById('facility-select');
+            const found = campusFacilities.find(f => f.id === select.value);
+            if (found) {
+                selectedFacility = found;
+                updateFacilityDistancePills();
+                renderAllSections(new Date());
+            }
+        }
+
+        function updateFacilityDistancePills() {
+            const container = document.getElementById('facility-walk-distances');
+            const walkData = selectedFacility.walk;
+            let minMin = 999, nearestKey = '';
+            for (const k in walkData) {
+                if (walkData[k].min < minMin) { minMin = walkData[k].min; nearestKey = k; }
+            }
+            let html = '';
+            ['main','sodai','eiko'].forEach(k => {
+                const isNearest = (k === nearestKey);
+                const pillClass = isNearest ? 'gate-distance-pill pill-nearest' : 'gate-distance-pill';
+                const tag = isNearest ? ' [最寄り]' : '';
+                html += `<span class="${pillClass}"><span>${gateMeta[k].name}${tag}：</span><strong>徒歩 ${walkData[k].min}分 (約${walkData[k].dist}m)</strong></span>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function renderFilterTabs() {
+            const container = document.getElementById('filter-tabs-buttons');
+            const tabs = (currentMainMode === 'from_campus')
+                ? [
+                    { id:'all',   label:'すべてのバス停（全門並列）' },
+                    { id:'main',  label:'正門 のみ' },
+                    { id:'sodai', label:'創大門 のみ' },
+                    { id:'eiko',  label:'栄光門 のみ' }
+                  ]
+                : [
+                    { id:'all',  label:'すべての駅（JR・京王並列）' },
+                    { id:'jr',   label:'JR八王子駅 北口 のみ' },
+                    { id:'keio', label:'京王八王子駅 のみ' }
+                  ];
+            container.innerHTML = tabs.map(t =>
+                `<button class="filter-tab-btn ${currentFilter === t.id ? 'active' : ''}" onclick="setFilter('${t.id}')">${t.label}</button>`
+            ).join('');
+        }
+
+        function setFilter(id) {
+            currentFilter = id;
+            renderFilterTabs();
+            renderAllSections(new Date());
+        }
+
+        function updatePlatformAlert(now) {
+            const currentHour = now.getHours(), currentMinute = now.getMinutes();
+            const isMorning = (currentHour < 12) || (currentHour === 12 && currentMinute < 30);
+            const alertTitle = document.getElementById('alert-title');
+            const alertDetail = document.getElementById('alert-detail');
+            const activeBadge = document.getElementById('active-platform-badge');
+            if (isMorning) {
+                alertTitle.textContent = '【JR八王子駅：現在14番のりば】始発 〜 12:29発 ｜ 【京王八王子駅：4番のりば】';
+                alertDetail.innerHTML = 'JR八王子駅北口は<strong>全便「14番のりば」</strong>、京王八王子駅は<strong>全便「4番のりば」</strong>から発車します。';
+                activeBadge.textContent = 'JR:14番 / 京王:4番';
+                activeBadge.style.backgroundColor = '#f59e0b';
+            } else {
+                alertTitle.textContent = '【JR八王子駅：現在11番・12番のりば】12:30以降 ｜ 【京王八王子駅：4番のりば】';
+                alertDetail.innerHTML = 'JR八王子駅北口は系統別に<strong>「11番・12番のりば」</strong>、京王八王子駅は<strong>全便「4番のりば」</strong>から発車します。';
+                activeBadge.textContent = 'JR:11・12番 / 京王:4番';
+                activeBadge.style.backgroundColor = '#0284c7';
+            }
+        }
+
+        function getPlatformStation(dep, h, m) {
+            const isMorning = (h < 12) || (h === 12 && m < 30);
+            if (isMorning) return '八王子北口 14番';
+            const cls = getRouteClass(dep.route_id);
+            return (cls === 'route-tunnel' || cls === 'route-direct') ? '八王子北口 11番' : '八王子北口 12番';
+        }
+
+        // ============================================================
+        // 平日・休日ダイヤ別 発車予定バスの抽出・遅延反映・動的計算
+        // ============================================================
+        function getUpcomingBusesFromTimetable(targetStopName, now, isStation = false) {
+            const stopData = BUS_TIMETABLE_DATA.find(s => s.stop_name === targetStopName);
+            if (!stopData) return [];
+
+            const dayType = getEffectiveDayType(now);
+            let schedule = stopData.schedules.find(sc => sc.day_type === dayType);
+
+            if (!schedule) {
+                schedule = stopData.schedules.find(sc => sc.day_type === 'weekday') || stopData.schedules[0];
+            }
+            if (!schedule || !schedule.departures) return [];
+
+            const currentHour = now.getHours();
+            const currentMinute = now.getMinutes();
+            const currentSecond = now.getSeconds();
+            const nowSecToday = currentHour * 3600 + currentMinute * 60 + currentSecond;
+
+            const upcoming = [];
+            let windowIdx = 0;
+
+            schedule.departures.forEach(dep => {
+                const parts = dep.time.split(':');
+                const depHour = parseInt(parts[0], 10);
+                const depMinute = parseInt(parts[1], 10);
+                const depSecToday = depHour * 3600 + depMinute * 60;
+                const rawDiffSec = depSecToday - nowSecToday;
+
+                if (rawDiffSec >= -30 * 60 && rawDiffSec <= 80 * 60) {
+                    const rtInfo = findRealtimeInfoForBus(targetStopName, dep, windowIdx, now);
+                    windowIdx++;
+
+                    const delaySec = rtInfo ? Math.max(0, rtInfo.delaySec) : 0;
+                    const effectiveDiffSec = rawDiffSec + delaySec;
+
+                    if (effectiveDiffSec >= 0 && effectiveDiffSec <= 80 * 60) {
+                        const diffMin = Math.ceil(effectiveDiffSec / 60);
+                        const routeCls = getRouteClass(dep.route_id);
+
+                        let platformStr = '門前のりば';
+                        if (targetStopName === '創価大正門東京富士美術館') {
+                            platformStr = (dep.route_id.includes('16号') || dep.route_id.includes('高月')) ? '2番のりば' : '1番のりば';
+                        } else if (targetStopName === '創価大学栄光門') {
+                            platformStr = dep.route_id.includes('直通') ? '直通便のりば' : '栄光門のりば';
+                        } else if (isStation) {
+                            if (targetStopName === '京王八王子駅') {
+                                platformStr = '京王八王子 4番';
+                            } else {
+                                platformStr = getPlatformStation(dep, depHour, depMinute);
+                            }
+                        }
+
+                        upcoming.push({
+                            route: dep.route_id,
+                            class: routeCls,
+                            dest: dep.destination,
+                            via: dep.via,
+                            type: dep.type || '',
+                            platform: platformStr,
+                            timeStr: dep.time,
+                            departureHour: depHour,
+                            departureMinute: depMinute,
+                            remainingMinutes: diffMin,
+                            exactDiffSec: effectiveDiffSec,
+                            rtInfo: rtInfo
+                        });
+                    }
+                }
+            });
+
+            upcoming.sort((a, b) => a.exactDiffSec - b.exactDiffSec);
+            return upcoming.slice(0, 3);
+        }
+
+        function getRouteOperationalStatus(bus) {
+            return '';
+        }
+
+        function getStatusHtml() {
+            if (currentBoardStatus === 'disruption') {
+                return `<div style="background:#fff1f2;border:1px solid #fca5a5;border-radius:6px;padding:9px 16px;font-size:0.82rem;color:#b91c1c;font-weight:700;margin-bottom:16px;">
+                    ⚠ 運行障害情報あり ― 公式サイトでご確認ください <a href="https://www.nisitokyobus.co.jp/" target="_blank" style="color:#b91c1c;">nisitokyobus.co.jp ›</a>
+                </div>`;
+            }
+            if (currentBoardStatus === 'warning') {
+                return `<div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:6px;padding:9px 16px;font-size:0.82rem;color:#92400e;font-weight:700;margin-bottom:16px;">
+                    ! 重要なお知らせあり ― 乗車前に公式サイトをご確認ください
+                </div>`;
+            }
+            return '';
+        }
+
+        // ============================================================
+        // 描画更新処理
+        // ============================================================
+        function formatTimeWithDelayHtml(bus) {
+            const rt = bus.rtInfo;
+            if (!rt) {
+                return `<span class="departure-time">${bus.timeStr}</span>`;
+            }
+            if (rt.isCanceled) {
+                return `<div class="time-block">
+                    <div class="time-with-delay">
+                        <span class="departure-time" style="text-decoration:line-through; color:#94a3b8;">${bus.timeStr}</span>
+                        <span class="delay-badge delay-canceled">運休</span>
+                    </div>
+                </div>`;
+            }
+            if (rt.delayMin > 0) {
+                const delayCls = rt.delayMin >= 5 ? 'delay-major' : 'delay-minor';
+                return `<div class="time-block">
+                    <div class="time-with-delay">
+                        <span class="departure-time">${bus.timeStr}</span>
+                        <span class="delay-badge ${delayCls}">+${rt.delayMin}分</span>
+                    </div>
+                    <span class="predicted-time-note">発車予測 ${rt.predictedTimeStr}頃</span>
+                </div>`;
+            }
+            return `<div class="time-block">
+                <div class="time-with-delay">
+                    <span class="departure-time">${bus.timeStr}</span>
+                    <span class="delay-badge delay-ontime">定刻</span>
+                </div>
+            </div>`;
+        }
+
+        function renderAllSections(now) {
+            const container = document.getElementById('bus-sections-container');
+
+            if (!BUS_TIMETABLE_DATA || BUS_TIMETABLE_DATA.length === 0) {
+                container.innerHTML = `<div style="background:#f8fafc; border:1px solid var(--border-main); border-radius:10px; padding:28px; text-align:center; color:var(--text-sub);">
+                    <div style="font-size:0.95rem; font-weight:700;">時刻表データを自動取得しています...</div>
+                </div>`;
+                return;
+            }
+
+            let html = getStatusHtml();
+
+            if (odptRealtimeState.alerts && odptRealtimeState.alerts.length > 0) {
+                const firstAlert = odptRealtimeState.alerts[0];
+                const alertMsg = firstAlert.headerText || firstAlert.descriptionText || '西東京バスから運行情報が発表されています';
+                html += `<div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; padding:10px 16px; font-size:0.82rem; color:#92400e; font-weight:700; margin-bottom:16px;">
+                    ⚠ ODPT運行情報：${alertMsg}
+                </div>`;
+            }
+
+            if (currentMainMode === 'from_campus') {
+                const gatesToRender = (currentFilter === 'all') ? ['main','sodai','eiko'] : [currentFilter];
+
+                gatesToRender.forEach(gateKey => {
+                    const meta = gateMeta[gateKey];
+                    const walkInfo = selectedFacility.walk[gateKey];
+                    const buses = getUpcomingBusesFromTimetable(meta.targetStopName, now, false);
+
+                    html += `<section class="stop-section" id="section-gate-${gateKey}">
+                        <div class="stop-section-header">
+                            <div class="stop-section-title-box">
+                                <span class="stop-section-title">${meta.name}</span>
+                                <span class="stop-section-desc">${meta.desc}</span>
+                            </div>
+                            <div><span class="walk-badge-pill">現在地から徒歩 ${walkInfo.min}分 (約${walkInfo.dist}m)</span></div>
+                        </div>
+                        <div class="stop-bus-list">`;
+
+                    if (buses.length === 0) {
+                        html += `<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:0.85rem;">直近（80分以内）の運行予定バスはありません。</div>`;
+                    } else {
+                        buses.forEach(bus => {
+                            const diffMin = bus.remainingMinutes;
+                            let badgeClass = 'badge-walk', badgeText = 'ゆっくり歩いてもOK', cardStyle = '';
+                            if (bus.rtInfo && bus.rtInfo.isCanceled) {
+                                badgeClass = 'badge-miss'; badgeText = '運休'; cardStyle = 'opacity:0.6;';
+                            } else if (diffMin < walkInfo.min) {
+                                badgeClass = 'badge-miss'; badgeText = '間に合いません'; cardStyle = 'opacity:0.65;';
+                            } else if (diffMin <= walkInfo.min + 2) {
+                                badgeClass = 'badge-fast'; badgeText = '早歩きで間に合います';
+                            }
+                            let bc = '#cbd5e1';
+                            if (bus.class === 'route-direct')   bc = '#ef4444';
+                            if (bus.class === 'route-tunnel')   bc = '#0284c7';
+                            if (bus.class === 'route-standard') bc = '#f97316';
+                            if (bus.class === 'route-local')    bc = '#16a34a';
+
+                            const statusTag = getRouteOperationalStatus(bus);
+                            const timeHtml = formatTimeWithDelayHtml(bus);
+
+                            html += `<div class="bus-card" style="border-left-color:${bc};${cardStyle}">
+                                <div class="card-left"><span class="route-badge ${bus.class}">${bus.route}</span>${timeHtml}</div>
+                                <div class="card-center">
+                                    <div class="destination-info">
+                                        <div style="display:flex; align-items:center; gap:8px;">
+                                            <span class="dest-main">${bus.dest}</span>
+                                            ${statusTag}
+                                        </div>
+                                        <div class="dest-via">${bus.via}</div>
+                                    </div>
+                                    <div class="platform-badge-container"><span class="platform-badge">${bus.platform}</span></div>
+                                </div>
+                                <div class="card-right"><div class="walk-advice"><span class="countdown-text">あと ${diffMin}分</span><span class="badge ${badgeClass}">${badgeText}</span></div></div>
+                            </div>`;
+                        });
+                    }
+                    html += `</div></section>`;
+                });
+            } else {
+                const stationsToRender = (currentFilter === 'all') ? ['jr', 'keio'] : [currentFilter];
+
+                stationsToRender.forEach(stnKey => {
+                    const stn = stationMeta[stnKey];
+                    if (!stn) return;
+                    const buses = getUpcomingBusesFromTimetable(stn.targetStopName, now, true);
+
+                    html += `<section class="stop-section" id="section-station-${stnKey}">
+                        <div class="stop-section-header">
+                            <div class="stop-section-title-box">
+                                <span class="stop-section-title">${stn.name}</span>
+                                <span class="stop-section-desc">${stn.desc}</span>
+                            </div>
+                        </div>
+                        <div class="stop-bus-list">`;
+
+                    if (buses.length === 0) {
+                        html += `<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:0.85rem;">直近（80分以内）の運行予定バスはありません。</div>`;
+                    } else {
+                        buses.forEach(bus => {
+                            const diffMin = bus.remainingMinutes;
+                            let badgeClass = 'badge-walk', badgeText = '整列乗車中';
+                            if (bus.rtInfo && bus.rtInfo.isCanceled) {
+                                badgeClass = 'badge-miss'; badgeText = '運休';
+                            } else if (diffMin <= 2) {
+                                badgeClass = 'badge-dash'; badgeText = 'まもなく発車';
+                            } else if (diffMin <= 5) {
+                                badgeClass = 'badge-fast'; badgeText = 'のりばへお急ぎください';
+                            }
+                            let bc = '#cbd5e1';
+                            if (bus.class === 'route-direct')   bc = '#ef4444';
+                            if (bus.class === 'route-tunnel')   bc = '#0284c7';
+                            if (bus.class === 'route-standard') bc = '#f97316';
+                            if (bus.class === 'route-local')    bc = '#16a34a';
+
+                            const statusTag = getRouteOperationalStatus(bus);
+                            const typeTag = bus.type ? `<span class="stop-tag">${bus.type}</span>` : '';
+                            const timeHtml = formatTimeWithDelayHtml(bus);
+
+                            html += `<div class="bus-card" style="border-left-color:${bc};">
+                                <div class="card-left"><span class="route-badge ${bus.class}">${bus.route}</span>${timeHtml}</div>
+                                <div class="card-center">
+                                    <div class="destination-info">
+                                        <div style="display:flex; align-items:center; gap:8px;">
+                                            <span class="dest-main">${bus.dest}</span>
+                                            ${statusTag}
+                                        </div>
+                                        <div class="dest-via">${bus.via}</div>
+                                        <div class="stops-tags">${typeTag}</div>
+                                    </div>
+                                    <div class="platform-badge-container"><span class="platform-badge">${bus.platform}</span></div>
+                                </div>
+                                <div class="card-right"><div class="walk-advice"><span class="countdown-text">あと ${diffMin}分</span><span class="badge ${badgeClass}">${badgeText}</span></div></div>
+                            </div>`;
+                        });
+                    }
+                    html += `</div></section>`;
+                });
+            }
+
+            container.innerHTML = html;
+        }
+
+        // 毎秒時計更新・自動モード制御
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent =
+                String(now.getHours()).padStart(2,'0') + ':' +
+                String(now.getMinutes()).padStart(2,'0') + ':' +
+                String(now.getSeconds()).padStart(2,'0');
+
+            updateDayIndicator(now);
+            updateModeOrderAndDefault(now, false);
+
+            if (currentMainMode === 'to_campus') updatePlatformAlert(now);
+            renderAllSections(now);
+        }
+
+        // ============================================================
+        // 初期化 ＆ 自動同期イベント登録
+        // ============================================================
+        syncFromLocalStorage(false);
+
+        const initialNow = new Date();
+        initFacilitySelect();
+        updateDayIndicator(initialNow);
+        updateModeOrderAndDefault(initialNow, true);
+        renderFilterTabs();
+        renderAllSections(initialNow);
+
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // timetable.html (GitHub Pages) から最新時刻表を自動取得（初回＋5分ごとに定期同期）
+        fetchTimetableFromRemote(false);
+        setInterval(() => fetchTimetableFromRemote(false), 5 * 60 * 1000);
+
+        // timetable.html で保存されたODPT APIトークンがある場合、30秒ごとにリアルタイム運行情報を自動取得
+        fetchOdptRealtime();
+        setInterval(() => fetchOdptRealtime(), 30 * 1000);
+
+        // 別タブの timetable.html で保存・解除された瞬間に即時同期＆再描画
+        window.addEventListener('storage', (event) => {
+            const watchedKeys = [
+                ...STORAGE_KEYS.TIMETABLE_LIST,
+                STORAGE_KEYS.DELAY_TEST,
+                STORAGE_KEYS.DELAY_LEGACY,
+                STORAGE_KEYS.ODPT_CFG,
+                STORAGE_KEYS.GTFS_MAPPING
+            ];
+            if (event.key === null || watchedKeys.includes(event.key)) {
+                syncFromLocalStorage(true);
+                if (event.key === STORAGE_KEYS.ODPT_CFG) {
+                    fetchOdptRealtime();
+                }
+            }
+        });
+
+        // タブ切り替えで画面に戻った際も最新状態を即時同期
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                syncFromLocalStorage(true);
+            }
+        });
+    </script>
+</body>
+</html>
