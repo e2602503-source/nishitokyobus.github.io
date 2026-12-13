@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>西東京バス 時刻表データ（API連携・メンテナンス画面） | 創価大学</title>
+    <title>西東京バス 時刻表データ（API・JSON・GitHub連携管理画面） | 創価大学</title>
     <style>
         :root {
             --bg-page: #f8fafc;
@@ -233,6 +233,14 @@
             background: #f1f5f9;
         }
 
+        .action-btn.green {
+            background: #16a34a;
+        }
+
+        .action-btn.green:hover {
+            background: #15803d;
+        }
+
         #json-textarea {
             width: 100%;
             height: 340px;
@@ -258,12 +266,17 @@
         .status-msg.ok { color: var(--success); }
         .status-msg.err { color: var(--danger); }
 
-        /* 3パネル同時表示グリッド：GitHub / 公共交通API / 遅延テスト */
+        /* 4パネル同時表示グリッド：GitHub / 公共交通API / JSONファイル / 遅延テスト */
         .control-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
             gap: 16px;
             margin-bottom: 24px;
+        }
+        @media (max-width: 540px) {
+            .control-grid {
+                grid-template-columns: 1fr;
+            }
         }
         .panel-card {
             background: #f8fafc;
@@ -281,6 +294,10 @@
         .panel-card.transit-api-card {
             border-color: #7dd3fc;
             background: #f0f9ff;
+        }
+        .panel-card.json-file-card {
+            border-color: #86efac;
+            background: #f0fdf4;
         }
         .panel-card.delay-card {
             border-color: #c4b5fd;
@@ -316,6 +333,10 @@
             background: #0284c7;
             color: #ffffff;
         }
+        .pill-badge.json {
+            background: #16a34a;
+            color: #ffffff;
+        }
         .form-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -339,6 +360,21 @@
             font-size: 0.82rem;
             color: var(--text-main);
             width: 100%;
+        }
+        .json-dropzone {
+            border: 2px dashed #4ade80;
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 14px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-size: 0.82rem;
+            color: #166534;
+        }
+        .json-dropzone:hover, .json-dropzone.dragover {
+            background: #dcfce7;
+            border-color: #16a34a;
         }
         .action-btn.purple {
             background: #7c3aed;
@@ -393,22 +429,22 @@
 <body>
     <div class="container">
         <header class="header">
-            <span class="badge-tag">API連携 時刻表管理</span>
-            <h1>西東京バス 時刻表データ（API取得・管理画面）</h1>
-            <p class="sub-desc">固定のマスターデータは保持せず、公共交通API（ODPT API等）から時刻表データを取得して表示・管理します。GitHubリポジトリへの直接更新や遅延テストもこの画面から実行できます。</p>
+            <span class="badge-tag">API・JSON・GitHub連携 時刻表管理</span>
+            <h1>西東京バス 時刻表データ（取得・管理画面）</h1>
+            <p class="sub-desc">公共交通API（ODPT API等）・ローカルJSONファイル・GitHubリポジトリのいずれからも時刻表データを取得して表示・管理できます。</p>
         </header>
 
         <div class="info-box">
-            💡 <strong>運用・データ取得の流れ：</strong><br>
-            ・固定の時刻表マスターデータは廃止しています。「2. 公共交通API 時刻表取得」からAPI経由で最新の時刻表を取得すると、下の時刻表・JSON・メイン画面（<code>index.html</code>）へ自動反映されます。<br>
-            ・取得した時刻表は「1. GitHub リポジトリ直接更新」からそのままリポジトリへコミットでき、「3. リアルタイム遅延テスト設定」から各便の遅延テストも行えます。
+            💡 <strong>データ取得・運用の流れ：</strong><br>
+            ・「1. GitHub リポジトリ連携」「2. 公共交通API 時刻表取得」「3. JSONファイル 時刻表取得」の<strong>どの方法からでも</strong>時刻表データを読み込めます。<br>
+            ・取得した時刻表は下のテーブルやJSONエディタに即座に反映され、メイン案内画面（<code>index.html</code>）への自動同期やGitHubへの直接コミット、JSONファイルとしての書き出しも行えます。
         </div>
 
         <div class="control-grid">
-            <!-- 1. GitHub REST API 直接更新パネル -->
+            <!-- 1. GitHub REST API 連携パネル（取得・直接更新） -->
             <section class="panel-card github-card">
                 <div class="panel-title">
-                    <span>1. GitHub リポジトリ直接更新</span>
+                    <span>1. GitHub リポジトリ連携（取得・直接更新）</span>
                     <span class="pill-badge gh">GitHub REST API</span>
                 </div>
                 <div class="form-grid">
@@ -421,8 +457,8 @@
                         <input type="text" id="gh-branch" value="main" placeholder="main">
                     </div>
                     <div class="form-field">
-                        <label for="gh-path">ファイルパス</label>
-                        <input type="text" id="gh-path" value="timetable.html" placeholder="timetable.html">
+                        <label for="gh-path">ファイルパス (.html / .json)</label>
+                        <input type="text" id="gh-path" value="timetable.html" placeholder="timetable.html または timetable.json">
                     </div>
                 </div>
                 <div class="form-field">
@@ -433,11 +469,12 @@
                     </label>
                 </div>
                 <div class="form-field">
-                    <label for="gh-commit-msg">コミットメッセージ</label>
-                    <input type="text" id="gh-commit-msg" value="Update bus timetable from Public Transit API" placeholder="コミットメッセージ">
+                    <label for="gh-commit-msg">コミットメッセージ（更新時）</label>
+                    <input type="text" id="gh-commit-msg" value="Update bus timetable" placeholder="コミットメッセージ">
                 </div>
                 <div class="btn-group" style="flex-wrap:wrap;">
-                    <button class="action-btn dark" id="btn-gh-commit" onclick="commitTimetableToGitHub()">更新（GitHubへ直接コミット）</button>
+                    <button class="action-btn" id="btn-gh-fetch" onclick="fetchTimetableFromGitHub()">GitHubから取得</button>
+                    <button class="action-btn dark" id="btn-gh-commit" onclick="commitTimetableToGitHub()">GitHubへ直接更新</button>
                     <button class="action-btn secondary" onclick="saveGitHubRepoMeta()">リポジトリ設定を保存</button>
                 </div>
                 <div id="gh-status-msg" class="status-msg" style="margin-top:2px;"></div>
@@ -492,10 +529,44 @@
                 <div id="api-status-msg" class="status-msg" style="margin-top:2px;"></div>
             </section>
 
-            <!-- 3. 遅延テスト設定・実行パネル -->
+            <!-- 3. JSONファイル 時刻表取得・保存パネル -->
+            <section class="panel-card json-file-card">
+                <div class="panel-title">
+                    <span>3. JSONファイル 時刻表取得・保存</span>
+                    <span class="pill-badge json" id="json-file-badge">JSON Import / Export</span>
+                </div>
+                <div id="json-dropzone" class="json-dropzone" onclick="document.getElementById('json-file-input').click()">
+                    <div style="font-weight:700; margin-bottom:2px;">📁 クリックしてJSONファイルを選択、またはここにドラッグ＆ドロップ</div>
+                    <div style="font-size:0.74rem; color:var(--text-sub);">対応形式：標準時刻表JSON / ODPT APIレスポンスJSON / 時刻表埋め込みHTML</div>
+                    <input type="file" id="json-file-input" accept=".json,application/json,.html,text/html" style="display:none;" onchange="handleJsonFileInputChange(this)">
+                </div>
+                <div class="form-grid">
+                    <div class="form-field" style="grid-column: span 2;">
+                        <label for="json-url-input">JSONファイルURLから取得（任意：同サーバーやGitHub Raw等）</label>
+                        <input type="text" id="json-url-input" placeholder="例: ./timetable.json または https://raw.githubusercontent.com/.../timetable.json">
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="json-merge-mode">読み込み時の反映方法</label>
+                        <select id="json-merge-mode">
+                            <option value="replace">JSONデータで全置換（推奨）</option>
+                            <option value="merge">既存データにマージ（停留所ごとに追加/更新）</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="btn-group" style="flex-wrap:wrap;">
+                    <button class="action-btn green" onclick="document.getElementById('json-file-input').click()">JSONファイルを選択して読込</button>
+                    <button class="action-btn" id="btn-json-url-fetch" onclick="fetchTimetableFromJsonUrl()">URLからJSON取得</button>
+                    <button class="action-btn secondary" onclick="downloadTimetableJson()">JSONをダウンロード</button>
+                </div>
+                <div id="json-file-status-msg" class="status-msg" style="margin-top:2px;"></div>
+            </section>
+
+            <!-- 4. 遅延テスト設定・実行パネル -->
             <section class="panel-card delay-card">
                 <div class="panel-title">
-                    <span>3. リアルタイム遅延テスト設定</span>
+                    <span>4. リアルタイム遅延テスト設定</span>
                     <span class="pill-badge" id="delay-test-badge">OFF</span>
                 </div>
                 <div style="font-size:0.78rem; color:var(--text-sub); line-height:1.45;">
@@ -542,11 +613,13 @@
         <section class="editor-section">
             <div class="editor-header">
                 <div>
-                    <div class="editor-title">API取得済み 時刻表JSONビューア / エディタ</div>
-                    <div style="font-size:0.75rem; color:var(--text-muted);">公共交通APIから取得・変換されたJSONデータです。必要に応じて調整し、「構文チェック & 反映」または「GitHubへ直接更新」が行えます。</div>
+                    <div class="editor-title">取得済み 時刻表JSONビューア / エディタ</div>
+                    <div style="font-size:0.75rem; color:var(--text-muted);">API・JSONファイル・GitHubから取得されたJSONデータです。編集後の反映、JSON保存、GitHubへの直接更新が行えます。</div>
                 </div>
                 <div class="btn-group" style="flex-wrap:wrap;">
                     <button class="action-btn" onclick="applyJsonEdit()">構文チェック & 反映</button>
+                    <button class="action-btn green" onclick="document.getElementById('json-file-input').click()">JSONファイル読込</button>
+                    <button class="action-btn secondary" onclick="downloadTimetableJson()">JSONダウンロード</button>
                     <button class="action-btn dark" onclick="commitTimetableToGitHub()">GitHubへ直接更新</button>
                     <button class="action-btn secondary" onclick="downloadUpdatedHtml()">変更後のHTMLをダウンロード</button>
                     <button class="action-btn secondary" onclick="resetJson()">元に戻す</button>
@@ -558,26 +631,27 @@
     </div>
 
     <!-- ============================================================ -->
-    <!-- API取得データ格納コンテナ（初期値は空配列：マスターデータ廃止） -->
+    <!-- 取得データ格納コンテナ（初期値は空配列：マスターデータ廃止） -->
     <!-- ============================================================ -->
     <script id="bus-timetable-data" type="application/json">[]</script>
 
     <!-- ============================================================ -->
-    <!-- メイン画面（index.html）連携・API取得・GitHub更新・遅延テスト -->
+    <!-- メイン画面（index.html）連携・API/JSON取得・GitHub更新・遅延テスト -->
     <!-- ============================================================ -->
     <script>
-        const STORAGE_KEY_GH_META    = 'soka_bus_gh_repo_meta_v1';
-        const SESSION_KEY_GH_PAT     = 'soka_bus_gh_pat_session_v1';
-        const STORAGE_KEY_API_META   = 'soka_bus_transit_api_meta_v1';
-        const SESSION_KEY_API_TOKEN  = 'soka_bus_transit_api_token_v1';
-        const STORAGE_KEY_API_CACHE  = 'soka_bus_api_timetable_cache_v1';
-        const STORAGE_KEY_DELAY_TEST = 'soka_bus_delay_test_config_v1';
+        const STORAGE_KEY_GH_META       = 'soka_bus_gh_repo_meta_v1';
+        const SESSION_KEY_GH_PAT        = 'soka_bus_gh_pat_session_v1';
+        const STORAGE_KEY_API_META      = 'soka_bus_transit_api_meta_v1';
+        const SESSION_KEY_API_TOKEN     = 'soka_bus_transit_api_token_v1';
+        const STORAGE_KEY_API_CACHE     = 'soka_bus_api_timetable_cache_v1';
+        const STORAGE_KEY_INDEX_SHARED  = 'bus_timetable_data'; // indexAPI版.html と共有する保存キー
+        const STORAGE_KEY_DELAY_TEST    = 'soka_bus_delay_test_config_v1';
 
         let currentStopIndex = 0;
         let currentDayType = 'weekday';
         let timetableData = [];
 
-        // 初期データの読み込み（埋め込みJSONまたはAPI取得キャッシュ）
+        // 初期データの読み込み（埋め込みJSONまたはローカルキャッシュ）
         function loadInitialTimetableData() {
             let embedded = [];
             try {
@@ -596,7 +670,7 @@
                 timetableData = embedded;
             } else {
                 try {
-                    const cached = localStorage.getItem(STORAGE_KEY_API_CACHE);
+                    const cached = localStorage.getItem(STORAGE_KEY_API_CACHE) || localStorage.getItem(STORAGE_KEY_INDEX_SHARED);
                     if (cached) {
                         const parsedCache = JSON.parse(cached);
                         if (Array.isArray(parsedCache)) {
@@ -641,6 +715,7 @@
             document.getElementById('json-textarea').value = JSON.stringify(timetableData, null, 2);
             initGitHubSettingsUI();
             initTransitApiSettingsUI();
+            initJsonDropzone();
             loadDelayTestConfigUI();
             renderStopTabs();
             renderTable();
@@ -713,10 +788,10 @@
                 container.innerHTML = `
                     <div class="empty-state-box">
                         <div style="font-size:1rem; font-weight:700; color:var(--text-main); margin-bottom:6px;">
-                            現在、時刻表データは読み込まれていません（マスターデータなし）
+                            現在、時刻表データは読み込まれていません
                         </div>
                         <div>
-                            上の <strong>「2. 公共交通API 時刻表取得」</strong> にアクセストークンを入力して <strong>「APIから時刻表を取得・反映」</strong> を押すと、APIから各便の時刻・系統・経由・行先を取得してここに表示します。
+                            上の <strong>「1. GitHub リポジトリ連携」</strong>・<strong>「2. 公共交通API 時刻表取得」</strong>・<strong>「3. JSONファイル 時刻表取得」</strong> のいずれかからデータを読み込むと、ここに時刻表が表示されます。
                         </div>
                     </div>
                 `;
@@ -727,13 +802,13 @@
             const schedule = (stop.schedules || []).find(s => s.day_type === currentDayType);
 
             if (!schedule || !schedule.departures || schedule.departures.length === 0) {
-                container.innerHTML = `<p style="color:var(--text-muted); padding:20px;">【${escapeHtml(stop.stop_name)}】には「${getDayName(currentDayType)}」のAPI取得データがありません。</p>`;
+                container.innerHTML = `<p style="color:var(--text-muted); padding:20px;">【${escapeHtml(stop.stop_name)}】には「${getDayName(currentDayType)}」の時刻表データがありません。</p>`;
                 return;
             }
 
             let html = `
                 <div style="margin-bottom:10px; font-size:0.85rem; color:var(--text-sub);">
-                    <strong>${escapeHtml(stop.stop_name)}</strong>（${escapeHtml(stop.direction || '方面情報なし')}）- 取得便数：<strong>${schedule.departures.length}便</strong>
+                    <strong>${escapeHtml(stop.stop_name)}</strong>（${escapeHtml(stop.direction || '方面情報なし')}）- 便数：<strong>${schedule.departures.length}便</strong>
                 </div>
                 <table class="timetable-table">
                     <thead>
@@ -819,6 +894,7 @@
             if (saveCache) {
                 try {
                     localStorage.setItem(STORAGE_KEY_API_CACHE, formatted);
+                    localStorage.setItem(STORAGE_KEY_INDEX_SHARED, formatted);
                 } catch (e) {}
             }
             renderStopTabs();
@@ -830,8 +906,7 @@
             const statusMsg = document.getElementById('status-msg');
             try {
                 const text = document.getElementById('json-textarea').value;
-                const parsed = JSON.parse(text);
-                if (!Array.isArray(parsed)) throw new Error('ルート要素は配列である必要があります。');
+                const parsed = parseAndNormalizeTimetableText(text);
                 syncTimetableState(parsed, true);
                 if (!silent) {
                     statusMsg.className = 'status-msg ok';
@@ -851,7 +926,10 @@
         }
 
         function clearCachedTimetable() {
-            try { localStorage.removeItem(STORAGE_KEY_API_CACHE); } catch (e) {}
+            try {
+                localStorage.removeItem(STORAGE_KEY_API_CACHE);
+                localStorage.removeItem(STORAGE_KEY_INDEX_SHARED);
+            } catch (e) {}
             syncTimetableState([], false);
             const apiMsg = document.getElementById('api-status-msg');
             apiMsg.className = 'status-msg';
@@ -860,7 +938,228 @@
         }
 
         // ============================================================
-        // 公共交通API（ODPT API v4 / JSON API）時刻表取得・変換ロジック
+        // 3. JSONファイル 時刻表取得・保存（ローカルファイル / URL / 書き出し）
+        // ============================================================
+        function initJsonDropzone() {
+            const dropzone = document.getElementById('json-dropzone');
+            if (!dropzone) return;
+
+            ['dragenter', 'dragover'].forEach(evName => {
+                dropzone.addEventListener(evName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropzone.classList.add('dragover');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(evName => {
+                dropzone.addEventListener(evName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropzone.classList.remove('dragover');
+                });
+            });
+
+            dropzone.addEventListener('drop', (e) => {
+                const files = e.dataTransfer && e.dataTransfer.files;
+                if (files && files.length > 0) {
+                    loadTimetableFromJsonFile(files[0]);
+                }
+            });
+        }
+
+        function handleJsonFileInputChange(input) {
+            const file = input.files && input.files[0];
+            if (file) {
+                loadTimetableFromJsonFile(file);
+            }
+            input.value = '';
+        }
+
+        // 各種JSON形式（標準配列・単一停留所・ラッパー・ODPT JSON・HTML埋め込み）を統一フォーマットへ正規化
+        function parseAndNormalizeTimetableText(rawText) {
+            const cleaned = String(rawText || '').replace(/^\uFEFF/, '').trim();
+            if (!cleaned) throw new Error('ファイルまたはテキストが空です。');
+
+            // HTMLファイル（<script id="bus-timetable-data"> を含む場合）にも対応
+            const htmlMatch = cleaned.match(/<script[^>]*id=["']bus-timetable-data["'][^>]*>([\s\S]*?)<\/script>/i);
+            const jsonText = htmlMatch && htmlMatch[1] ? htmlMatch[1].trim() : cleaned;
+
+            let parsed;
+            try {
+                parsed = JSON.parse(jsonText);
+            } catch (e) {
+                throw new Error('JSONの構文が正しくありません (' + e.message + ')');
+            }
+
+            // ラッパーオブジェクトの展開
+            if (parsed && !Array.isArray(parsed) && typeof parsed === 'object') {
+                if (Array.isArray(parsed.timetable)) {
+                    parsed = parsed.timetable;
+                } else if (Array.isArray(parsed.data)) {
+                    parsed = parsed.data;
+                } else if (parsed.stop_name && Array.isArray(parsed.schedules)) {
+                    parsed = [parsed];
+                } else if (parsed['odpt:busstopPoleTimetableObject']) {
+                    parsed = [parsed];
+                }
+            }
+
+            if (!Array.isArray(parsed)) {
+                throw new Error('時刻表データは配列形式（または stop_name / schedules を持つオブジェクト）である必要があります。');
+            }
+
+            if (parsed.length === 0) {
+                return [];
+            }
+
+            // ODPT API形式のJSONファイルだった場合は自動変換
+            if (parsed[0] && parsed[0]['odpt:busstopPoleTimetableObject']) {
+                return convertApiPayloadToTimetable(parsed, [], new Map(), new Map());
+            }
+
+            // 標準時刻表配列のバリデーションと正規化
+            const normalized = parsed.map((stop, idx) => {
+                if (!stop || typeof stop !== 'object' || !stop.stop_name || !Array.isArray(stop.schedules)) {
+                    throw new Error(`${idx + 1}番目の要素に「stop_name」または「schedules」配列がありません。`);
+                }
+                return {
+                    stop_name: String(stop.stop_name).trim(),
+                    direction: stop.direction ? String(stop.direction) : '',
+                    routes: Array.isArray(stop.routes) ? stop.routes : [],
+                    schedules: stop.schedules.map(sc => ({
+                        day_type: sc.day_type || 'weekday',
+                        departures: Array.isArray(sc.departures)
+                            ? sc.departures.map(d => {
+                                const rec = {
+                                    time: String(d.time || '').trim(),
+                                    route_id: String(d.route_id || '').trim(),
+                                    via: String(d.via || ''),
+                                    destination: String(d.destination || '').trim()
+                                };
+                                if (d.type) rec.type = String(d.type);
+                                return rec;
+                            })
+                            : []
+                    }))
+                };
+            });
+
+            return normalized;
+        }
+
+        function applyParsedTimetableWithMergeMode(parsedStops, mergeMode) {
+            let finalData = parsedStops;
+            if (mergeMode === 'merge' && Array.isArray(timetableData) && timetableData.length > 0) {
+                const mergedMap = new Map(timetableData.map(s => [s.stop_name, s]));
+                parsedStops.forEach(s => mergedMap.set(s.stop_name, s));
+                finalData = Array.from(mergedMap.values());
+            }
+            syncTimetableState(finalData, true);
+            return finalData;
+        }
+
+        function loadTimetableFromJsonFile(file) {
+            const statusEl = document.getElementById('json-file-status-msg');
+            const badgeEl  = document.getElementById('json-file-badge');
+            const mergeMode = document.getElementById('json-merge-mode').value || 'replace';
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsedStops = parseAndNormalizeTimetableText(e.target.result);
+                    if (parsedStops.length === 0) {
+                        throw new Error('読み込んだJSONファイルに停留所データが含まれていません。');
+                    }
+                    applyParsedTimetableWithMergeMode(parsedStops, mergeMode);
+
+                    const totalDeps = parsedStops.reduce((sum, s) =>
+                        sum + (s.schedules || []).reduce((acc, sc) => acc + (sc.departures ? sc.departures.length : 0), 0)
+                    , 0);
+
+                    badgeEl.textContent = `読込済 (${parsedStops.length}停留所)`;
+                    statusEl.className = 'status-msg ok';
+                    statusEl.textContent = `✓ 「${file.name}」から読込完了：${parsedStops.length}停留所・計${totalDeps}便を反映しました。`;
+                } catch (err) {
+                    statusEl.className = 'status-msg err';
+                    statusEl.textContent = '⚠ JSON読込エラー: ' + err.message;
+                }
+            };
+            reader.onerror = function() {
+                statusEl.className = 'status-msg err';
+                statusEl.textContent = '⚠ ファイルの読み込みに失敗しました。';
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        async function fetchTimetableFromJsonUrl() {
+            const urlInput = (document.getElementById('json-url-input').value || '').trim();
+            const mergeMode = document.getElementById('json-merge-mode').value || 'replace';
+            const statusEl = document.getElementById('json-file-status-msg');
+            const badgeEl  = document.getElementById('json-file-badge');
+            const btn      = document.getElementById('btn-json-url-fetch');
+
+            if (!urlInput) {
+                statusEl.className = 'status-msg err';
+                statusEl.textContent = '⚠ 取得元のJSONファイルURLを入力してください。';
+                return;
+            }
+
+            btn.disabled = true;
+            statusEl.className = 'status-msg';
+            statusEl.style.color = '#16a34a';
+            statusEl.textContent = 'JSONファイルURLから取得中...';
+
+            try {
+                const res = await fetch(urlInput);
+                if (!res.ok) {
+                    throw new Error(`HTTPエラー (${res.status} ${res.statusText})`);
+                }
+                const text = await res.text();
+                const parsedStops = parseAndNormalizeTimetableText(text);
+                if (parsedStops.length === 0) {
+                    throw new Error('取得したJSONに停留所データが含まれていません。');
+                }
+                applyParsedTimetableWithMergeMode(parsedStops, mergeMode);
+
+                const totalDeps = parsedStops.reduce((sum, s) =>
+                    sum + (s.schedules || []).reduce((acc, sc) => acc + (sc.departures ? sc.departures.length : 0), 0)
+                , 0);
+
+                badgeEl.textContent = `URL読込済 (${parsedStops.length}停留所)`;
+                statusEl.className = 'status-msg ok';
+                statusEl.textContent = `✓ URLからJSON読込完了：${parsedStops.length}停留所・計${totalDeps}便を反映しました。`;
+            } catch (err) {
+                statusEl.className = 'status-msg err';
+                statusEl.textContent = '⚠ JSON URL取得エラー: ' + err.message;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function downloadTimetableJson() {
+            if (!applyJsonEdit(true)) {
+                alert('JSONエディタに構文エラーがあります。修正してからダウンロードしてください。');
+                return;
+            }
+            const formattedJson = JSON.stringify(timetableData, null, 2);
+            const blob = new Blob([formattedJson], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'timetable.json';
+            a.click();
+            URL.revokeObjectURL(url);
+
+            const statusEl = document.getElementById('json-file-status-msg');
+            if (statusEl) {
+                statusEl.className = 'status-msg ok';
+                statusEl.textContent = '✓ 現在の時刻表データを timetable.json としてダウンロードしました。';
+            }
+        }
+
+        // ============================================================
+        // 2. 公共交通API（ODPT API v4 / JSON API）時刻表取得・変換ロジック
         // ============================================================
         function initTransitApiSettingsUI() {
             try {
@@ -1171,14 +1470,7 @@
                     throw new Error('条件に一致する時刻表データが見つかりませんでした。バス停名や事業者IDを確認してください。');
                 }
 
-                let finalData = convertedStops;
-                if (mergeMode === 'merge' && Array.isArray(timetableData) && timetableData.length > 0) {
-                    const mergedMap = new Map(timetableData.map(s => [s.stop_name, s]));
-                    convertedStops.forEach(s => mergedMap.set(s.stop_name, s));
-                    finalData = Array.from(mergedMap.values());
-                }
-
-                syncTimetableState(finalData, true);
+                applyParsedTimetableWithMergeMode(convertedStops, mergeMode);
 
                 const totalDeps = convertedStops.reduce((sum, s) =>
                     sum + (s.schedules || []).reduce((acc, sc) => acc + (sc.departures ? sc.departures.length : 0), 0)
@@ -1195,7 +1487,7 @@
             }
         }
 
-        // クリーンなHTMLテキストを生成（動的DOMやPAT/トークン入力値を除外し、API取得済みJSONを埋め込む）
+        // クリーンなHTMLテキストを生成（動的DOMやPAT/トークン入力値を除外し、取得済みJSONを埋め込む）
         function buildCleanTimetableHtml(baseHtmlSource) {
             const formattedJson = JSON.stringify(timetableData, null, 2);
             if (baseHtmlSource) {
@@ -1205,7 +1497,7 @@
                 }
             }
             const clone = document.documentElement.cloneNode(true);
-            const clearIds = ['stop-tabs', 'table-container', 'status-msg', 'gh-status-msg', 'api-status-msg', 'delay-status-msg'];
+            const clearIds = ['stop-tabs', 'table-container', 'status-msg', 'gh-status-msg', 'api-status-msg', 'json-file-status-msg', 'delay-status-msg'];
             clearIds.forEach(id => {
                 const el = clone.querySelector('#' + id);
                 if (el) el.innerHTML = '';
@@ -1234,7 +1526,7 @@
         }
 
         // ============================================================
-        // GitHub REST API 直接コミット機能
+        // 1. GitHub REST API 連携機能（取得 & 直接コミット）
         // ============================================================
         function utf8ToBase64(str) {
             const bytes = new TextEncoder().encode(str);
@@ -1271,7 +1563,7 @@
                         const repo = parts.length >= 2 ? `${owner}/${parts[0]}` : `${owner}/${owner}.github.io`;
                         document.getElementById('gh-repo').value = repo;
                         const filePath = parts.length >= 2 ? parts.slice(1).join('/') : parts[0];
-                        if (filePath && filePath.endsWith('.html')) {
+                        if (filePath && (filePath.endsWith('.html') || filePath.endsWith('.json'))) {
                             document.getElementById('gh-path').value = filePath;
                         }
                     }
@@ -1296,6 +1588,75 @@
             } catch (e) {
                 msgEl.className = 'status-msg err';
                 msgEl.textContent = '保存エラー: ' + e.message;
+            }
+        }
+
+        async function fetchTimetableFromGitHub() {
+            const repo   = (document.getElementById('gh-repo').value || '').trim();
+            const branch = (document.getElementById('gh-branch').value || 'main').trim();
+            const path   = (document.getElementById('gh-path').value || 'timetable.html').trim().replace(/^\/+/, '');
+            const pat    = (document.getElementById('gh-pat').value || '').trim();
+            const statusEl = document.getElementById('gh-status-msg');
+
+            if (!repo || !repo.includes('/')) {
+                statusEl.className = 'status-msg err';
+                statusEl.textContent = '⚠ リポジトリを「owner/repo」形式で指定してください。';
+                document.getElementById('gh-repo').focus();
+                return;
+            }
+
+            if (document.getElementById('gh-keep-session').checked && pat) {
+                try { sessionStorage.setItem(SESSION_KEY_GH_PAT, pat); } catch (e) {}
+            }
+            try { localStorage.setItem(STORAGE_KEY_GH_META, JSON.stringify({ repo, branch, path })); } catch (e) {}
+
+            const btn = document.getElementById('btn-gh-fetch');
+            btn.disabled = true;
+            statusEl.className = 'status-msg';
+            statusEl.style.color = '#0284c7';
+            statusEl.textContent = 'GitHub API から時刻表ファイルを取得中...';
+
+            const headers = {
+                'Accept': 'application/vnd.github+json',
+                'X-GitHub-Api-Version': '2022-11-28'
+            };
+            if (pat) {
+                headers['Authorization'] = `Bearer ${pat}`;
+            }
+
+            const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+            const apiUrl = `https://api.github.com/repos/${repo}/contents/${encodedPath}?ref=${encodeURIComponent(branch)}`;
+
+            try {
+                const res = await fetch(apiUrl, { headers });
+                if (!res.ok) {
+                    if (res.status === 401 || res.status === 403 || res.status === 404) {
+                        throw new Error(`取得エラー (${res.status}): リポジトリ・ブランチ・パス、または非公開リポジトリの場合はPATをご確認ください`);
+                    }
+                    throw new Error(`GitHub取得エラー (${res.status})`);
+                }
+                const data = await res.json();
+                if (!data.content) {
+                    throw new Error('ファイル内容が空でした。');
+                }
+                const rawText = base64ToUtf8(data.content);
+                const parsedStops = parseAndNormalizeTimetableText(rawText);
+                if (parsedStops.length === 0) {
+                    throw new Error('取得したファイル内に時刻表データが見つかりませんでした。');
+                }
+                syncTimetableState(parsedStops, true);
+
+                const totalDeps = parsedStops.reduce((sum, s) =>
+                    sum + (s.schedules || []).reduce((acc, sc) => acc + (sc.departures ? sc.departures.length : 0), 0)
+                , 0);
+
+                statusEl.className = 'status-msg ok';
+                statusEl.textContent = `✓ GitHub（${repo}/${path}）から取得完了：${parsedStops.length}停留所・計${totalDeps}便を反映しました。`;
+            } catch (err) {
+                statusEl.className = 'status-msg err';
+                statusEl.textContent = '⚠ GitHub取得エラー: ' + err.message;
+            } finally {
+                btn.disabled = false;
             }
         }
 
@@ -1372,16 +1733,22 @@
                     throw new Error(`ファイル取得エラー (${getRes.status})`);
                 }
 
-                statusEl.textContent = 'API取得済みの時刻表データをコミット中...';
+                statusEl.textContent = '取得済みの時刻表データをコミット中...';
 
-                let updatedHtml = buildCleanTimetableHtml(existingSourceHtml);
-                if (!updatedHtml.startsWith('\uFEFF')) {
-                    updatedHtml = '\uFEFF' + updatedHtml;
+                // パスが .json の場合は純粋なJSONを、.html の場合はHTML埋め込み形式でコミット
+                let updatedContent;
+                if (path.toLowerCase().endsWith('.json')) {
+                    updatedContent = JSON.stringify(timetableData, null, 2) + '\n';
+                } else {
+                    updatedContent = buildCleanTimetableHtml(existingSourceHtml);
+                    if (!updatedContent.startsWith('\uFEFF')) {
+                        updatedContent = '\uFEFF' + updatedContent;
+                    }
                 }
 
                 const payload = {
                     message: msg,
-                    content: utf8ToBase64(updatedHtml),
+                    content: utf8ToBase64(updatedContent),
                     branch: branch
                 };
                 if (currentSha) payload.sha = currentSha;
@@ -1411,7 +1778,7 @@
         }
 
         // ============================================================
-        // 遅延テスト設定・実行ロジック（index.html 連携）
+        // 4. 遅延テスト設定・実行ロジック（index.html 連携）
         // ============================================================
         function loadDelayTestConfigUI() {
             try {
