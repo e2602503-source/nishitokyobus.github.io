@@ -663,12 +663,17 @@
 
     <script>
         // ============================================================
-        // timetable.html 連携定義（時刻表・遅延テスト・ODPT設定の自動取得）
+        // timetable.html / timetable.json 連携定義
         // ============================================================
-        const TIMETABLE_SOURCE_URL = 'https://e2602503-source.github.io/nishitokyobus.github.io/timetable.html';
+        const TIMETABLE_CANDIDATE_URLS = [
+            'timetable.json',
+            'https://e2602503-source.github.io/nishitokyobus.github.io/timetable.json',
+            'timetable.html',
+            'https://e2602503-source.github.io/nishitokyobus.github.io/timetable.html'
+        ];
 
         const STORAGE_KEYS = {
-            TIMETABLE_LIST: ['soka_bus_timetable_data_v1', 'bus_timetable_data', 'soka_bus_timetable_v1'],
+            TIMETABLE_LIST: ['soka_bus_api_timetable_cache_v1', 'bus_timetable_data', 'soka_bus_timetable_data_v1', 'soka_bus_timetable_v1'],
             DELAY_TEST:     'soka_bus_delay_test_config_v1',
             DELAY_LEGACY:   'bus_delay_settings',
             ODPT_CFG:       'soka_bus_odpt_config_v1',
@@ -677,6 +682,8 @@
 
         let BUS_TIMETABLE_DATA = [];
         let isTimetableLoaded = false;
+        let isRemoteFetchFinished = false;
+        let lastLoadedSourceLabel = '';
 
         let customDelayTestConfig = {
             enabled: false,
@@ -699,9 +706,77 @@
             return new TextDecoder('utf-8').decode(bytes);
         }
 
-        // localStorage から時刻表・遅延テスト設定・ODPT設定を一括同期
+        // JSONテキストまたはtimetable.htmlテキストを時刻表配列に正規化
+        function parseTimetablePayload(rawText) {
+            const cleaned = String(rawText || '').replace(/^\uFEFF/, '').trim();
+            if (!cleaned) return null;
+
+            const match = cleaned.match(/<script[^>]*id=["']bus-timetable-data["'][^>]*>([\s\S]*?)<\/script>/i);
+            const jsonText = match && match[1] ? match[1].trim() : cleaned;
+
+            const parsed = JSON.parse(jsonText);
+            if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].stop_name) {
+                return parsed;
+            }
+            if (parsed && typeof parsed === 'object') {
+                if (Array.isArray(parsed.timetable) && parsed.timetable.length > 0) return parsed.timetable;
+                if (Array.isArray(parsed.data) && parsed.data.length > 0) return parsed.data;
+                if (parsed.stop_name && Array.isArray(parsed.schedules)) return [parsed];
+            }
+            return null;
+        }
+
+        // 手動ファイル選択からのJSON / HTML読み込み（フォールバック用）
+        function loadTimetableFromLocalFileInput(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = parseTimetablePayload(e.target.result);
+                    if (!parsed || parsed.length === 0) {
+                        alert('選択されたファイル内に有効な時刻表データが見つかりませんでした。');
+                        return;
+                    }
+                    BUS_TIMETABLE_DATA = parsed;
+                    isTimetableLoaded = true;
+                    lastLoadedSourceLabel = file.name;
+                    const serialized = JSON.stringify(parsed);
+                    STORAGE_KEYS.TIMETABLE_LIST.forEach(k => {
+                        try { localStorage.setItem(k, serialized); } catch (err) {}
+                    });
+                    renderAllSections(new Date());
+                } catch (err) {
+                    alert('ファイルの解析に失敗しました: ' + err.message);
+                }
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        // 遅延テスト設定・互換キー・URLハッシュを完全にリセット
+        function resetDelayTestCompletely() {
+            try { localStorage.removeItem(STORAGE_KEYS.DELAY_TEST); } catch (e) {}
+            try { localStorage.removeItem(STORAGE_KEYS.DELAY_LEGACY); } catch (e) {}
+
+            if (location.hash && location.hash.includes('delayTest=')) {
+                try {
+                    history.replaceState(null, '', location.pathname + location.search);
+                } catch (e) {
+                    location.hash = '';
+                }
+            }
+
+            customDelayTestConfig = { enabled: false, preset: 'mixed', uniformMinutes: 5, overrides: {} };
+            legacyDelayConfig = { globalDelayMin: 0, routeDelays: {}, tripDelays: {} };
+            odptRealtimeState.demoMode = false;
+
+            renderAllSections(new Date());
+            fetchOdptRealtime();
+        }
+
+        // localStorage から時刻表・遅延テスト設定・ODPT設定を一括同期（URLハッシュ自動消去＆互換キー整理）
         function syncFromLocalStorage(shouldRender = true) {
-            // 1. 時刻表データの読み込み（timetable.html で保存されたキーを優先順に探索）
+            // 1. 時刻表データの読み込み
             for (const key of STORAGE_KEYS.TIMETABLE_LIST) {
                 try {
                     const raw = localStorage.getItem(key);
@@ -710,14 +785,17 @@
                         if (Array.isArray(parsed) && parsed.length > 0) {
                             BUS_TIMETABLE_DATA = parsed;
                             isTimetableLoaded = true;
+                            lastLoadedSourceLabel = 'localStorage';
                             break;
                         }
                     }
                 } catch (e) {}
             }
 
-            // 2. 遅延テスト設定の読み込み（URLハッシュ優先 → localStorage）
+            // 2. 遅延テスト設定の読み込み（URLハッシュ取り込み＋即座にURLから消去）
             let loadedDelayTest = null;
+            let hasStandardStorageKey = false;
+
             try {
                 if (location.hash && location.hash.includes('delayTest=')) {
                     const m = location.hash.match(/delayTest=([^&]+)/);
@@ -725,8 +803,18 @@
                         const parsed = JSON.parse(base64ToUtf8Safe(decodeURIComponent(m[1])));
                         if (parsed && typeof parsed === 'object') {
                             loadedDelayTest = parsed;
-                            try { localStorage.setItem(STORAGE_KEYS.DELAY_TEST, JSON.stringify(parsed)); } catch (e) {}
+                            hasStandardStorageKey = true;
+                            try {
+                                localStorage.setItem(STORAGE_KEYS.DELAY_TEST, JSON.stringify(parsed));
+                                localStorage.removeItem(STORAGE_KEYS.DELAY_LEGACY);
+                            } catch (e) {}
                         }
+                    }
+                    // 取り込み完了後にURLからハッシュを自動消去し、リロード時の再復活を防ぐ
+                    try {
+                        history.replaceState(null, '', location.pathname + location.search);
+                    } catch (e) {
+                        location.hash = '';
                     }
                 }
             } catch (e) {}
@@ -734,7 +822,10 @@
             if (!loadedDelayTest) {
                 try {
                     const rawTest = localStorage.getItem(STORAGE_KEYS.DELAY_TEST);
-                    if (rawTest) loadedDelayTest = JSON.parse(rawTest);
+                    if (rawTest !== null) {
+                        hasStandardStorageKey = true;
+                        loadedDelayTest = JSON.parse(rawTest);
+                    }
                 } catch (e) {}
             }
 
@@ -745,25 +836,28 @@
                     uniformMinutes: typeof loadedDelayTest.uniformMinutes === 'number' ? loadedDelayTest.uniformMinutes : 5,
                     overrides: loadedDelayTest.overrides || {}
                 };
+                // 標準キー側でテスト停止（enabled: false）になっている場合、古い互換キーも削除して統一
+                if (!customDelayTestConfig.enabled) {
+                    try { localStorage.removeItem(STORAGE_KEYS.DELAY_LEGACY); } catch (e) {}
+                }
             } else {
                 customDelayTestConfig = { enabled: false, preset: 'mixed', uniformMinutes: 5, overrides: {} };
             }
 
-            // 互換形式（bus_delay_settings）が保存されている場合も読み込み
-            try {
-                const rawLegacy = localStorage.getItem(STORAGE_KEYS.DELAY_LEGACY);
-                if (rawLegacy) {
-                    const parsedLegacy = JSON.parse(rawLegacy);
-                    legacyDelayConfig = {
-                        globalDelayMin: Number(parsedLegacy.globalDelayMin || parsedLegacy.delayMinutes || 0),
-                        routeDelays: parsedLegacy.routeDelays || {},
-                        tripDelays: parsedLegacy.tripDelays || {}
-                    };
-                } else {
-                    legacyDelayConfig = { globalDelayMin: 0, routeDelays: {}, tripDelays: {} };
-                }
-            } catch (e) {
-                legacyDelayConfig = { globalDelayMin: 0, routeDelays: {}, tripDelays: {} };
+            // 互換キー（bus_delay_settings）は、標準キーが存在しない場合のみフォールバック参照
+            legacyDelayConfig = { globalDelayMin: 0, routeDelays: {}, tripDelays: {} };
+            if (!hasStandardStorageKey) {
+                try {
+                    const rawLegacy = localStorage.getItem(STORAGE_KEYS.DELAY_LEGACY);
+                    if (rawLegacy) {
+                        const parsedLegacy = JSON.parse(rawLegacy);
+                        legacyDelayConfig = {
+                            globalDelayMin: Number(parsedLegacy.globalDelayMin || parsedLegacy.delayMinutes || 0),
+                            routeDelays: parsedLegacy.routeDelays || {},
+                            tripDelays: parsedLegacy.tripDelays || {}
+                        };
+                    }
+                } catch (e) {}
             }
 
             const hasLegacyActive = (
@@ -773,7 +867,7 @@
             );
             odptRealtimeState.demoMode = !!(customDelayTestConfig.enabled || hasLegacyActive);
 
-            // 3. timetable.html 側で保存された ODPT API設定・静的GTFSマッピングを同期
+            // 3. ODPT API設定・静的GTFSマッピングを同期
             loadSavedOdptConfig();
 
             if (shouldRender) {
@@ -781,59 +875,57 @@
             }
         }
 
-        // timetable.html から時刻表データ（および埋め込み設定）を自動取得
+        // timetable.json / timetable.html から時刻表データを自動取得
         async function fetchTimetableFromRemote(forceOverwrite = false) {
-            const urlsToTry = [TIMETABLE_SOURCE_URL, 'timetable.html'];
-
-            for (const url of urlsToTry) {
+            for (const url of TIMETABLE_CANDIDATE_URLS) {
                 try {
                     const res = await fetch(url, { cache: 'no-store' });
                     if (!res.ok) continue;
-                    const htmlText = await res.text();
+                    const text = await res.text();
+                    const parsed = parseTimetablePayload(text);
 
-                    // 時刻表JSONブロックの抽出
-                    const match = htmlText.match(/<script[^>]*id=["']bus-timetable-data["'][^>]*>([\s\S]*?)<\/script>/i);
-                    if (match && match[1]) {
-                        const parsed = JSON.parse(match[1]);
-                        if (Array.isArray(parsed) && parsed.length > 0) {
-                            // localStorage 側に管理画面で編集済みのローカルデータがない場合、または初回取得時に適用
-                            const hasLocalEdited = STORAGE_KEYS.TIMETABLE_LIST.some(k => {
-                                try {
-                                    const v = localStorage.getItem(k);
-                                    return v && JSON.parse(v).length > 0;
-                                } catch (e) { return false; }
-                            });
+                    if (parsed && parsed.length > 0) {
+                        const hasLocalEdited = STORAGE_KEYS.TIMETABLE_LIST.some(k => {
+                            try {
+                                const v = localStorage.getItem(k);
+                                return v && JSON.parse(v).length > 0;
+                            } catch (e) { return false; }
+                        });
 
-                            if (!hasLocalEdited || forceOverwrite || !isTimetableLoaded) {
-                                BUS_TIMETABLE_DATA = parsed;
-                                isTimetableLoaded = true;
-                            }
+                        if (!hasLocalEdited || forceOverwrite || !isTimetableLoaded) {
+                            BUS_TIMETABLE_DATA = parsed;
+                            isTimetableLoaded = true;
+                            lastLoadedSourceLabel = url;
                         }
-                    }
 
-                    // timetable.html 内に埋め込み遅延テスト設定があれば同期
-                    const delayMatch = htmlText.match(/<script[^>]*id=["']bus-delay-test-data["'][^>]*>([\s\S]*?)<\/script>/i);
-                    if (delayMatch && delayMatch[1]) {
-                        try {
-                            const dParsed = JSON.parse(delayMatch[1]);
-                            if (dParsed && typeof dParsed === 'object' && !localStorage.getItem(STORAGE_KEYS.DELAY_TEST)) {
-                                customDelayTestConfig = {
-                                    enabled: !!dParsed.enabled,
-                                    preset: dParsed.preset || 'mixed',
-                                    uniformMinutes: typeof dParsed.uniformMinutes === 'number' ? dParsed.uniformMinutes : 5,
-                                    overrides: dParsed.overrides || {}
-                                };
-                                odptRealtimeState.demoMode = customDelayTestConfig.enabled;
-                            }
-                        } catch (e) {}
-                    }
+                        // HTML形式の場合は埋め込み遅延テスト設定も確認（ローカル未設定時のみ）
+                        const delayMatch = text.match(/<script[^>]*id=["']bus-delay-test-data["'][^>]*>([\s\S]*?)<\/script>/i);
+                        if (delayMatch && delayMatch[1]) {
+                            try {
+                                const dParsed = JSON.parse(delayMatch[1]);
+                                if (dParsed && typeof dParsed === 'object' && localStorage.getItem(STORAGE_KEYS.DELAY_TEST) === null) {
+                                    customDelayTestConfig = {
+                                        enabled: !!dParsed.enabled,
+                                        preset: dParsed.preset || 'mixed',
+                                        uniformMinutes: typeof dParsed.uniformMinutes === 'number' ? dParsed.uniformMinutes : 5,
+                                        overrides: dParsed.overrides || {}
+                                    };
+                                    odptRealtimeState.demoMode = customDelayTestConfig.enabled;
+                                }
+                            } catch (e) {}
+                        }
 
-                    renderAllSections(new Date());
-                    return;
+                        isRemoteFetchFinished = true;
+                        renderAllSections(new Date());
+                        return;
+                    }
                 } catch (e) {
-                    // 次の候補URLへフォールバック
+                    // 次の候補URLを試行
                 }
             }
+
+            isRemoteFetchFinished = true;
+            renderAllSections(new Date());
         }
 
         // timetable.html からの postMessage 受信
@@ -845,7 +937,10 @@
                 try { localStorage.setItem(STORAGE_KEYS.TIMETABLE_LIST[0], JSON.stringify(event.data.data)); } catch (e) {}
                 renderAllSections(new Date());
             } else if (event.data.type === 'SOKA_BUS_DELAY_TEST_CONFIG' && event.data.config) {
-                try { localStorage.setItem(STORAGE_KEYS.DELAY_TEST, JSON.stringify(event.data.config)); } catch (e) {}
+                try {
+                    localStorage.setItem(STORAGE_KEYS.DELAY_TEST, JSON.stringify(event.data.config));
+                    localStorage.removeItem(STORAGE_KEYS.DELAY_LEGACY);
+                } catch (e) {}
                 syncFromLocalStorage(true);
             } else if (event.data.type === 'SOKA_BUS_ODPT_CONFIG' && event.data.config) {
                 try { localStorage.setItem(STORAGE_KEYS.ODPT_CFG, JSON.stringify(event.data.config)); } catch (e) {}
@@ -1059,7 +1154,7 @@
         }
 
         // ============================================================
-        // ODPT リアルタイム連携・遅延マッチングエンジン（バックグラウンド自動動作）
+        // ODPT リアルタイム連携・遅延マッチングエンジン
         // ============================================================
         const ODPT_TRIP_UPDATE_ENDPOINT = 'https://api.odpt.org/api/v4/gtfs/realtime/odpt_NishiTokyoBus_NTBus_trip_update';
         const ODPT_ALERT_ENDPOINT       = 'https://api.odpt.org/api/v4/gtfs/realtime/odpt_NishiTokyoBus_NTBus_alert';
@@ -1179,11 +1274,9 @@
             }
         }
 
-        // 遅延テスト設定に基づく個別便の遅延・運休計算（timetable.html の設定と完全連動）
         function getDelayTestResultForBus(targetStopName, dep, depIdxInWindow, now) {
             if (!odptRealtimeState.demoMode) return null;
 
-            // 1. 互換形式（bus_delay_settings: globalDelayMin / routeDelays / tripDelays）の判定
             const tripKeyUnderscore = `${targetStopName}_${dep.time}_${dep.route_id}`;
             if (legacyDelayConfig.tripDelays && legacyDelayConfig.tripDelays[tripKeyUnderscore] != null) {
                 const dMin = Number(legacyDelayConfig.tripDelays[tripKeyUnderscore]) || 0;
@@ -1197,7 +1290,6 @@
                 return buildRealtimeResult(legacyDelayConfig.globalDelayMin * 60, false, dep.time, now);
             }
 
-            // 2. timetable.html 標準形式（soka_bus_delay_test_config_v1）の判定
             if (!customDelayTestConfig.enabled) return null;
 
             const sampleDelays = [180, 360, 0, 120, 480];
@@ -1224,7 +1316,6 @@
                 const delaySec = sampleDelays[depIdxInWindow % sampleDelays.length];
                 return buildRealtimeResult(delaySec, false, dep.time, now);
             }
-            // custom_only: 個別指定のない便はテスト対象外
             return null;
         }
 
@@ -1246,7 +1337,6 @@
         }
 
         function findRealtimeInfoForBus(targetStopName, dep, depIdxInWindow, now) {
-            // 遅延テストモードが有効な場合はテスト設定を最優先適用
             if (odptRealtimeState.demoMode) {
                 return getDelayTestResultForBus(targetStopName, dep, depIdxInWindow, now);
             }
@@ -1276,7 +1366,6 @@
                     normDepRoute.includes(normTuRoute)
                 );
 
-                // 静的GTFS (trip_id + stop_id + 時刻) 完全一致
                 if (mappedTrip && mappedStopIds.size > 0) {
                     let matchedStopId = null;
                     for (const sId of mappedStopIds) {
@@ -1291,7 +1380,6 @@
                     }
                 }
 
-                // stopTimeUpdate の (time - delay) 逆算 & stop_id/route_id 照合
                 let candidateDelay = null;
                 let score = 0;
                 const stus = tu.stopTimeUpdate || [];
@@ -1380,11 +1468,11 @@
         // ============================================================
         // 運行情報ロジック（時間帯・曜日自動判定・実時刻表データ連動）
         // ============================================================
-        let currentMainMode = 'from_campus'; // 'to_campus' (登校) または 'from_campus' (下校)
+        let currentMainMode = 'from_campus';
         let currentFilter   = 'all';
-        let isUserManualMode = false;        // ユーザーが手動で登下校を切り替えたフラグ
-        let lastAutoModePeriod = '';         // 'morning' | 'afternoon'
-        let userDayOverride = 'auto';        // 'auto' | 'weekday' | 'saturday' | 'sunday_holiday'
+        let isUserManualMode = false;
+        let lastAutoModePeriod = '';
+        let userDayOverride = 'auto';
 
         const DAY_NAMES = ['日', '月', '火', '水', '木', '金', '土'];
         function getEffectiveDayType(now) {
@@ -1466,7 +1554,6 @@
             return 'route-local';
         }
 
-        // ヘッダー（モード切り替え）の自動切替＆配置制御
         function updateModeOrderAndDefault(now, force = false) {
             const hour = now.getHours();
             const minute = now.getMinutes();
@@ -1620,9 +1707,6 @@
             return (cls === 'route-tunnel' || cls === 'route-direct') ? '八王子北口 11番' : '八王子北口 12番';
         }
 
-        // ============================================================
-        // 平日・休日ダイヤ別 発車予定バスの抽出・遅延反映・動的計算
-        // ============================================================
         function getUpcomingBusesFromTimetable(targetStopName, now, isStation = false) {
             const stopData = BUS_TIMETABLE_DATA.find(s => s.stop_name === targetStopName);
             if (!stopData) return [];
@@ -1714,9 +1798,6 @@
             return '';
         }
 
-        // ============================================================
-        // 描画更新処理
-        // ============================================================
         function formatTimeWithDelayHtml(bus) {
             const rt = bus.rtInfo;
             if (!rt) {
@@ -1752,13 +1833,42 @@
             const container = document.getElementById('bus-sections-container');
 
             if (!BUS_TIMETABLE_DATA || BUS_TIMETABLE_DATA.length === 0) {
-                container.innerHTML = `<div style="background:#f8fafc; border:1px solid var(--border-main); border-radius:10px; padding:28px; text-align:center; color:var(--text-sub);">
-                    <div style="font-size:0.95rem; font-weight:700;">時刻表データを自動取得しています...</div>
-                </div>`;
+                if (!isRemoteFetchFinished) {
+                    container.innerHTML = `<div style="background:#f8fafc; border:1px solid var(--border-main); border-radius:10px; padding:28px; text-align:center; color:var(--text-sub);">
+                        <div style="font-size:0.95rem; font-weight:700;">時刻表データを自動取得しています...</div>
+                    </div>`;
+                } else {
+                    container.innerHTML = `<div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:24px; text-align:center; color:#92400e;">
+                        <div style="font-size:1rem; font-weight:700; margin-bottom:8px;">時刻表データが未反映（0件）です</div>
+                        <div style="font-size:0.82rem; color:#78350f; line-height:1.6; margin-bottom:14px;">
+                            GitHub上の <code>timetable.html</code> / <code>timetable.json</code> にまだ時刻表データがコミットされていないか、別オリジン（<code>file://</code> 等）で開かれています。<br>
+                            管理画面で「GitHubへ直接更新」を実行するか、下のボタンから <code>timetable.json</code>（または <code>timetable.html</code>）を直接読み込んでください。
+                        </div>
+                        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+                            <label style="display:inline-block; background:#0284c7; color:#fff; padding:8px 18px; border-radius:6px; font-size:0.84rem; font-weight:700; cursor:pointer;">
+                                JSON / timetable.html を選択して読み込む
+                                <input type="file" accept=".json,.html" style="display:none;" onchange="loadTimetableFromLocalFileInput(this)">
+                            </label>
+                            <button onclick="isRemoteFetchFinished=false; renderAllSections(new Date()); fetchTimetableFromRemote(true);" style="background:#ffffff; color:#0f172a; border:1px solid #cbd5e1; padding:8px 16px; border-radius:6px; font-size:0.84rem; font-weight:700; cursor:pointer;">
+                                再取得を試す
+                            </button>
+                        </div>
+                    </div>`;
+                }
                 return;
             }
 
             let html = getStatusHtml();
+
+            // 遅延テストモードが有効な場合のみ解除バーを表示
+            if (odptRealtimeState.demoMode) {
+                html += `<div style="background:#f5f3ff; border:1px solid #c4b5fd; border-radius:8px; padding:10px 16px; font-size:0.82rem; color:#5b21b6; font-weight:700; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+                    <span>🧪 遅延テストモード表示中（管理画面のテスト設定が反映されています）</span>
+                    <button onclick="resetDelayTestCompletely()" style="background:#7c3aed; color:#ffffff; border:none; padding:5px 12px; border-radius:6px; font-size:0.78rem; font-weight:700; cursor:pointer;">
+                        テスト表示を解除
+                    </button>
+                </div>`;
+            }
 
             if (odptRealtimeState.alerts && odptRealtimeState.alerts.length > 0) {
                 const firstAlert = odptRealtimeState.alerts[0];
@@ -1890,7 +2000,6 @@
             container.innerHTML = html;
         }
 
-        // 毎秒時計更新・自動モード制御
         function updateClock() {
             const now = new Date();
             document.getElementById('clock').textContent =
@@ -1905,9 +2014,6 @@
             renderAllSections(now);
         }
 
-        // ============================================================
-        // 初期化 ＆ 自動同期イベント登録
-        // ============================================================
         syncFromLocalStorage(false);
 
         const initialNow = new Date();
@@ -1920,15 +2026,12 @@
         setInterval(updateClock, 1000);
         updateClock();
 
-        // timetable.html (GitHub Pages) から最新時刻表を自動取得（初回＋5分ごとに定期同期）
         fetchTimetableFromRemote(false);
         setInterval(() => fetchTimetableFromRemote(false), 5 * 60 * 1000);
 
-        // timetable.html で保存されたODPT APIトークンがある場合、30秒ごとにリアルタイム運行情報を自動取得
         fetchOdptRealtime();
         setInterval(() => fetchOdptRealtime(), 30 * 1000);
 
-        // 別タブの timetable.html で保存・解除された瞬間に即時同期＆再描画
         window.addEventListener('storage', (event) => {
             const watchedKeys = [
                 ...STORAGE_KEYS.TIMETABLE_LIST,
@@ -1945,7 +2048,6 @@
             }
         });
 
-        // タブ切り替えで画面に戻った際も最新状態を即時同期
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden) {
                 syncFromLocalStorage(true);
