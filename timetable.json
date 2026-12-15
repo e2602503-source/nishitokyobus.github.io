@@ -1,7 +1,7 @@
 [
   {
-    "stop_name": "創価大正門東京富士美術館（A乗り場）",
-    "direction": "のりばA（JR・京王八王子駅／拝島駅／楢原町／工学院大学方面）",
+    "stop_name": "創価大正門東京富士美術館",
+    "direction": "のりばA・B（JR・京王八王子駅／拝島駅／楢原町／工学院大学／戸吹／創価大学栄光門方面）",
     "routes": [
       {
         "route_id": "16号01",
@@ -32,1236 +32,7 @@
         "route_id": "高月03",
         "via": "高月・純心女子学園経由",
         "destination": "拝島駅行"
-      }
-    ],
-    "schedules": [
-      {
-        "day_type": "weekday",
-        "departures": [
-          {
-            "time": "07:52",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "08:01",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "08:12",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "08:15",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "08:22",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "08:33",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "08:58",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "09:02",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "09:32",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "09:56",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "10:03",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "10:56",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "11:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "11:13",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "11:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "11:45",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "12:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "12:07",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "12:23",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "12:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "12:45",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "13:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "13:17",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "13:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "13:43",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "13:45",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "14:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "14:18",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "14:35",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "14:37",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "14:45",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "14:53",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "14:58",
-            "route_id": "直通",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ八王子駅行"
-          },
-          {
-            "time": "15:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "15:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "15:40",
-            "route_id": "美49",
-            "via": "",
-            "destination": "楢原町行"
-          },
-          {
-            "time": "15:45",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "15:47",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "16:03",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "16:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "16:20",
-            "route_id": "直通",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ八王子駅行"
-          },
-          {
-            "time": "16:27",
-            "route_id": "直通",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ八王子駅行"
-          },
-          {
-            "time": "16:28",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "16:34",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "16:38",
-            "route_id": "美49",
-            "via": "",
-            "destination": "楢原町行"
-          },
-          {
-            "time": "16:40",
-            "route_id": "直通",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ八王子駅行"
-          },
-          {
-            "time": "16:50",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "17:00",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "17:10",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "17:20",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "17:22",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "17:30",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "17:40",
-            "route_id": "直通",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ八王子駅行"
-          },
-          {
-            "time": "17:48",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "17:50",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "18:00",
-            "route_id": "直通",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ八王子駅行"
-          },
-          {
-            "time": "18:10",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "18:12",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "18:20",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "18:30",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "18:33",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "18:40",
-            "route_id": "直通",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ八王子駅行"
-          },
-          {
-            "time": "18:47",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "19:00",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "19:07",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "19:18",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "19:20",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "19:37",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "19:40",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "20:03",
-            "route_id": "美49",
-            "via": "",
-            "destination": "楢原町行"
-          },
-          {
-            "time": "20:07",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "20:22",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "20:25",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "20:38",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "20:46",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "20:56",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "21:06",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "21:40",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "21:45",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "21:56",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "22:50",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          }
-        ]
       },
-      {
-        "day_type": "saturday",
-        "departures": [
-          {
-            "time": "07:52",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "08:12",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "08:15",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "08:48",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "09:12",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "09:47",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "10:03",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "10:55",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "10:56",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "11:13",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "11:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "11:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "12:07",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "12:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "12:23",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "12:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "13:17",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "13:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "13:38",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "13:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "14:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "14:32",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "14:38",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "14:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "15:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "15:32",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "15:48",
-            "route_id": "美49",
-            "via": "",
-            "destination": "楢原町行"
-          },
-          {
-            "time": "15:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "15:58",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "16:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "16:43",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "16:58",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "17:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "17:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "17:33",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "17:45",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "17:52",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "18:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "18:13",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "18:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "18:32",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "18:45",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "18:45",
-            "route_id": "美49",
-            "via": "",
-            "destination": "楢原町行"
-          },
-          {
-            "time": "19:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "19:12",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "19:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "19:28",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "19:45",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "19:45",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "19:45",
-            "route_id": "美49",
-            "via": "",
-            "destination": "楢原町行"
-          },
-          {
-            "time": "20:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "20:22",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "20:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "20:38",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "20:45",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "20:45",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "21:05",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "21:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "21:32",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "21:45",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          }
-        ]
-      },
-      {
-        "day_type": "sunday_holiday",
-        "departures": [
-          {
-            "time": "07:52",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "08:12",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "08:15",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "08:48",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "09:12",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "09:47",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "10:03",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "10:55",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "10:56",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "11:13",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "11:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "11:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "12:07",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "12:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "12:23",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "12:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "13:17",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "13:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "13:38",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "13:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "14:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "14:32",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "14:38",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "14:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "15:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "15:32",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "15:48",
-            "route_id": "美49",
-            "via": "",
-            "destination": "楢原町行"
-          },
-          {
-            "time": "15:53",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "15:58",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "16:20",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "16:43",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "16:58",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "17:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "17:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "17:33",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "17:45",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "17:52",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "18:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "18:13",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "18:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "18:32",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "18:45",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "18:45",
-            "route_id": "美49",
-            "via": "",
-            "destination": "楢原町行"
-          },
-          {
-            "time": "19:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "19:12",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "19:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "19:28",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "19:45",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "19:45",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "19:45",
-            "route_id": "美49",
-            "via": "",
-            "destination": "楢原町行"
-          },
-          {
-            "time": "20:05",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "20:22",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "20:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "20:38",
-            "route_id": "高月03",
-            "via": "高月・純心女子学園経由",
-            "destination": "拝島駅行"
-          },
-          {
-            "time": "20:45",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "20:45",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "21:05",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "21:25",
-            "route_id": "ひ02",
-            "via": "ひよどり山トンネル経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          },
-          {
-            "time": "21:32",
-            "route_id": "高月03",
-            "via": "",
-            "destination": "工学院大学行"
-          },
-          {
-            "time": "21:45",
-            "route_id": "16号01",
-            "via": "八日町経由",
-            "destination": "ＪＲ・京王八王子駅行"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "stop_name": "創価大正門東京富士美術館（B乗り場）",
-    "direction": "のりばB（JR・京王八王子駅／戸吹／創価大学栄光門方面）",
-    "routes": [
       {
         "route_id": "16号04",
         "via": null,
@@ -1324,9 +95,21 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "07:52",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
             "time": "07:54",
             "route_id": "16号06",
             "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "08:01",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
@@ -1336,10 +119,28 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "08:12",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
+            "time": "08:15",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "08:16",
             "route_id": "ひ04",
             "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "08:22",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
           },
           {
             "time": "08:24",
@@ -1358,6 +159,12 @@
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "08:33",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
           },
           {
             "time": "08:33",
@@ -1396,10 +203,22 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "08:58",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
             "time": "09:01",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "09:02",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
           },
           {
             "time": "09:08",
@@ -1420,6 +239,12 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "09:32",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
             "time": "09:36",
             "route_id": "16号06",
             "via": "八日町経由",
@@ -1436,6 +261,18 @@
             "route_id": "ひ04",
             "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "09:56",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
+            "time": "10:03",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
           },
           {
             "time": "10:05",
@@ -1492,15 +329,39 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "10:56",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
             "time": "11:03",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "11:05",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "11:13",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
             "time": "11:23",
             "route_id": "16号06",
             "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "11:25",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
@@ -1516,15 +377,45 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "11:45",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "12:03",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "12:05",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "12:07",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
+            "time": "12:23",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
             "time": "12:23",
             "route_id": "16号06",
             "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "12:25",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
@@ -1540,10 +431,28 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "12:45",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "13:03",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "13:05",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "13:17",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
           },
           {
             "time": "13:23",
@@ -1552,14 +461,44 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "13:25",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "13:43",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
             "time": "13:43",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "13:45",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "14:03",
             "route_id": "16号06",
+            "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "14:05",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "14:18",
+            "route_id": "16号01",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
@@ -1570,15 +509,51 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "14:35",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "14:37",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
             "time": "14:43",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "14:45",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "14:53",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
+            "time": "14:58",
+            "route_id": "直通",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ八王子駅行"
+          },
+          {
             "time": "15:03",
             "route_id": "16号06",
             "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "15:05",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
@@ -1588,10 +563,40 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "15:25",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "15:40",
+            "route_id": "美49",
+            "via": "",
+            "destination": "楢原町行"
+          },
+          {
             "time": "15:43",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "15:45",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "15:47",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
+            "time": "16:03",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
           },
           {
             "time": "16:03",
@@ -1600,10 +605,52 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "16:05",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "16:20",
+            "route_id": "直通",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ八王子駅行"
+          },
+          {
             "time": "16:26",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "16:27",
+            "route_id": "直通",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ八王子駅行"
+          },
+          {
+            "time": "16:28",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
+            "time": "16:34",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "16:38",
+            "route_id": "美49",
+            "via": "",
+            "destination": "楢原町行"
+          },
+          {
+            "time": "16:40",
+            "route_id": "直通",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ八王子駅行"
           },
           {
             "time": "16:46",
@@ -1612,8 +659,20 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "16:50",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "16:52",
             "route_id": "ひ04",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "17:00",
+            "route_id": "ひ02",
             "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
@@ -1624,8 +683,32 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "17:10",
+            "route_id": "16号01",
+            "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "17:20",
+            "route_id": "16号01",
+            "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "17:22",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
             "time": "17:22",
             "route_id": "ひ04",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "17:30",
+            "route_id": "ひ02",
             "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
@@ -1636,14 +719,56 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "17:40",
+            "route_id": "直通",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ八王子駅行"
+          },
+          {
             "time": "17:46",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "17:48",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
+            "time": "17:50",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "18:00",
+            "route_id": "直通",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ八王子駅行"
+          },
+          {
             "time": "18:06",
             "route_id": "16号06",
+            "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "18:10",
+            "route_id": "16号01",
+            "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "18:12",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
+            "time": "18:20",
+            "route_id": "16号01",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
@@ -1654,10 +779,28 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "18:30",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "18:33",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
             "time": "18:36",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "18:40",
+            "route_id": "直通",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ八王子駅行"
           },
           {
             "time": "18:46",
@@ -1666,8 +809,38 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "18:47",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
+            "time": "19:00",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "19:05",
             "route_id": "16号06",
+            "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "19:07",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "19:18",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
+            "time": "19:20",
+            "route_id": "16号01",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
@@ -1684,14 +857,50 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "19:37",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
+            "time": "19:40",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "19:45",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "20:03",
+            "route_id": "美49",
+            "via": "",
+            "destination": "楢原町行"
+          },
+          {
             "time": "20:05",
             "route_id": "16号06",
+            "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "20:07",
+            "route_id": "16号01",
+            "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "20:22",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
+            "time": "20:25",
+            "route_id": "16号01",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
@@ -1702,8 +911,26 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "20:38",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
             "time": "20:45",
             "route_id": "16号06",
+            "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "20:46",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "20:56",
+            "route_id": "16号01",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
@@ -1714,10 +941,22 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "21:06",
+            "route_id": "16号01",
+            "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "21:23",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "21:40",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
           },
           {
             "time": "21:43",
@@ -1726,10 +965,28 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "21:45",
+            "route_id": "16号01",
+            "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "21:56",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
             "time": "22:23",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "22:50",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
           },
           {
             "time": "23:37",
@@ -1767,10 +1024,28 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "07:52",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
             "time": "08:05",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "08:12",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
+            "time": "08:15",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
           },
           {
             "time": "08:16",
@@ -1798,6 +1073,12 @@
           },
           {
             "time": "08:48",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
+            "time": "08:48",
             "route_id": "ひ04",
             "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
@@ -1813,6 +1094,12 @@
             "route_id": "ひ04",
             "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "09:12",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
           },
           {
             "time": "09:25",
@@ -1833,10 +1120,22 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "09:47",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
             "time": "09:48",
             "route_id": "ひ04",
             "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "10:03",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
           },
           {
             "time": "10:05",
@@ -1869,9 +1168,33 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "10:55",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "10:56",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
             "time": "11:05",
             "route_id": "16号06",
             "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "11:13",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
+            "time": "11:20",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
@@ -1887,10 +1210,34 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "11:53",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "12:05",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "12:07",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
+            "time": "12:20",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "12:23",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
           },
           {
             "time": "12:25",
@@ -1905,9 +1252,27 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "12:53",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "13:05",
             "route_id": "16号06",
             "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "13:17",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
+            "time": "13:20",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
@@ -1917,9 +1282,21 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "13:38",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
             "time": "13:45",
             "route_id": "16号06",
             "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "13:53",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
@@ -1929,15 +1306,39 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "14:20",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "14:25",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "14:32",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
+            "time": "14:38",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
             "time": "14:45",
             "route_id": "16号06",
             "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "14:53",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
@@ -1947,10 +1348,22 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "15:20",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "15:25",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "15:32",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
           },
           {
             "time": "15:45",
@@ -1959,9 +1372,33 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "15:48",
+            "route_id": "美49",
+            "via": "",
+            "destination": "楢原町行"
+          },
+          {
+            "time": "15:53",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "15:58",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
             "time": "16:05",
             "route_id": "16号06",
             "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "16:20",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
@@ -1971,9 +1408,27 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "16:43",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "16:45",
             "route_id": "16号06",
             "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "16:58",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
+            "time": "17:05",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
@@ -1984,8 +1439,26 @@
           },
           {
             "time": "17:25",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "17:25",
             "route_id": "16号06",
             "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "17:33",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
+            "time": "17:45",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
@@ -1995,9 +1468,33 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "17:52",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
+            "time": "18:05",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "18:05",
             "route_id": "16号06",
             "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "18:13",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
+            "time": "18:25",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
@@ -2007,9 +1504,33 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "18:32",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
+            "time": "18:45",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "18:45",
+            "route_id": "美49",
+            "via": "",
+            "destination": "楢原町行"
+          },
+          {
             "time": "18:45",
             "route_id": "16号06",
             "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "19:05",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
@@ -2019,10 +1540,46 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "19:12",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
+            "time": "19:25",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "19:25",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "19:28",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
+            "time": "19:45",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "19:45",
+            "route_id": "16号01",
+            "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "19:45",
+            "route_id": "美49",
+            "via": "",
+            "destination": "楢原町行"
           },
           {
             "time": "19:45",
@@ -2032,9 +1589,21 @@
           },
           {
             "time": "20:05",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "20:05",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "20:22",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
           },
           {
             "time": "20:24",
@@ -2043,8 +1612,32 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "20:25",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "20:38",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
             "time": "20:44",
             "route_id": "16号06",
+            "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "20:45",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "20:45",
+            "route_id": "16号01",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
@@ -2055,14 +1648,38 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "21:05",
+            "route_id": "16号01",
+            "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "21:24",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "21:25",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "21:32",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
             "time": "21:44",
             "route_id": "16号06",
+            "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "21:45",
+            "route_id": "16号01",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
@@ -2102,10 +1719,28 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "07:52",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
             "time": "08:05",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "08:12",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
+            "time": "08:15",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
           },
           {
             "time": "08:16",
@@ -2133,6 +1768,12 @@
           },
           {
             "time": "08:48",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
+            "time": "08:48",
             "route_id": "ひ04",
             "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
@@ -2148,6 +1789,12 @@
             "route_id": "ひ04",
             "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "09:12",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
           },
           {
             "time": "09:25",
@@ -2168,10 +1815,22 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "09:47",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
             "time": "09:48",
             "route_id": "ひ04",
             "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "10:03",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
           },
           {
             "time": "10:05",
@@ -2204,9 +1863,33 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "10:55",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "10:56",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
             "time": "11:05",
             "route_id": "16号06",
             "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "11:13",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
+            "time": "11:20",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
@@ -2222,10 +1905,34 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "11:53",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "12:05",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "12:07",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
+            "time": "12:20",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "12:23",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
           },
           {
             "time": "12:25",
@@ -2240,9 +1947,27 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "12:53",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "13:05",
             "route_id": "16号06",
             "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "13:17",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
+            "time": "13:20",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
@@ -2252,9 +1977,21 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "13:38",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
             "time": "13:45",
             "route_id": "16号06",
             "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "13:53",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
@@ -2264,15 +2001,39 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "14:20",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "14:25",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "14:32",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
+            "time": "14:38",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
             "time": "14:45",
             "route_id": "16号06",
             "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "14:53",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
@@ -2282,10 +2043,22 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "15:20",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "15:25",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "15:32",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
           },
           {
             "time": "15:45",
@@ -2294,9 +2067,33 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "15:48",
+            "route_id": "美49",
+            "via": "",
+            "destination": "楢原町行"
+          },
+          {
+            "time": "15:53",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "15:58",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
             "time": "16:05",
             "route_id": "16号06",
             "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "16:20",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
@@ -2306,9 +2103,27 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "16:43",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "16:45",
             "route_id": "16号06",
             "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "16:58",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
+            "time": "17:05",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
@@ -2319,8 +2134,26 @@
           },
           {
             "time": "17:25",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "17:25",
             "route_id": "16号06",
             "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "17:33",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
+            "time": "17:45",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
@@ -2330,9 +2163,33 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "17:52",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
+            "time": "18:05",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "18:05",
             "route_id": "16号06",
             "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "18:13",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
+            "time": "18:25",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
@@ -2342,9 +2199,33 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "18:32",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
+            "time": "18:45",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "18:45",
+            "route_id": "美49",
+            "via": "",
+            "destination": "楢原町行"
+          },
+          {
             "time": "18:45",
             "route_id": "16号06",
             "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "19:05",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
@@ -2354,10 +2235,46 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "19:12",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
+            "time": "19:25",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "19:25",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "19:28",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
+            "time": "19:45",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "19:45",
+            "route_id": "16号01",
+            "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "19:45",
+            "route_id": "美49",
+            "via": "",
+            "destination": "楢原町行"
           },
           {
             "time": "19:45",
@@ -2367,9 +2284,21 @@
           },
           {
             "time": "20:05",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "20:05",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "20:22",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
           },
           {
             "time": "20:24",
@@ -2378,8 +2307,32 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "20:25",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "20:38",
+            "route_id": "高月03",
+            "via": "高月・純心女子学園経由",
+            "destination": "拝島駅行"
+          },
+          {
             "time": "20:44",
             "route_id": "16号06",
+            "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "20:45",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "20:45",
+            "route_id": "16号01",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
@@ -2390,14 +2343,38 @@
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "21:05",
+            "route_id": "16号01",
+            "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
             "time": "21:24",
             "route_id": "16号06",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
           {
+            "time": "21:25",
+            "route_id": "ひ02",
+            "via": "ひよどり山トンネル経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "21:32",
+            "route_id": "高月03",
+            "via": "",
+            "destination": "工学院大学行"
+          },
+          {
             "time": "21:44",
             "route_id": "16号06",
+            "via": "八日町経由",
+            "destination": "ＪＲ・京王八王子駅行"
+          },
+          {
+            "time": "21:45",
+            "route_id": "16号01",
             "via": "八日町経由",
             "destination": "ＪＲ・京王八王子駅行"
           },
