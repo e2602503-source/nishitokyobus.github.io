@@ -276,9 +276,10 @@
 
     <div class="board-container">
         <div class="alpha-banner">
-            <div style="display:flex; align-items:center; gap:8px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <span class="alpha-badge-tag">1.0版</span>
                 <span>西東京バス運行案内</span>
+                <a href="pcmap.html" class="js-bus-stop-map-link" onclick="return openBusStopGuide(event);" style="display:inline-flex; align-items:center; gap:4px; background:#ffffff; color:#0369a1; border:1px solid #7dd3fc; padding:3px 10px; border-radius:4px; font-size:0.76rem; font-weight:700; text-decoration:none;">🗺️ バス停のご利用に関する説明</a>
             </div>
             <div class="day-switch-bar">
                 <span class="day-switch-label">ダイヤ種別：</span>
@@ -362,7 +363,10 @@
         </div>
 
         <footer class="footer">
-            <div id="footer-desc">創価大学 学内交通案内システム</div>
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                <span id="footer-desc">創価大学 学内交通案内システム（西東京バス 正門・創大門・栄光門対応）</span>
+                <a href="pcmap.html" class="js-bus-stop-map-link" onclick="return openBusStopGuide(event);" style="color:#0284c7; font-weight:700; text-decoration:underline;">バス停のご利用に関する説明</a>
+            </div>
             <div>Soka University Bus Information Display</div>
         </footer>
     </div>
@@ -1202,11 +1206,11 @@
             if (isFromCampus) {
                 operatorLabel.textContent = '創価大学 西東京バス運行情報案内';
                 boardTitle.innerHTML = '創価大学 ➜ 八王子駅・拝島方面 運行情報 <span class="eng">Soka University ➜ Station</span>';
-                footerDesc.textContent = '創価大学 西東京バス運行情報案内';
+                footerDesc.textContent = '創価大学 西東京バス運行情報案内（西東京バス 正門・創大門・栄光門対応）';
             } else {
                 operatorLabel.textContent = '西東京バス 創価大学アクセス案内';
                 boardTitle.innerHTML = '八王子駅・京王八王子駅発 ➜ 創価大学 運行情報 <span class="eng">Hachioji Stations ➜ Soka University</span>';
-                footerDesc.textContent = '創価大学 西東京バス運行情報案内';
+                footerDesc.textContent = '創価大学 西東京バス運行情報案内（JR八王子駅北口・京王八王子駅対応）';
                 updatePlatformAlert(new Date());
             }
             renderFilterTabs();
@@ -1468,6 +1472,36 @@
                 syncStateFromStorage(true);
             }
         });
+
+        // アクセス端末に応じたバス停説明ページ（スマホ・タブレット: map.html / PC: pcmap.html）自動切り替え
+        function isMobileOrTabletDevice() {
+            const ua = navigator.userAgent || '';
+            const isMobileUA = /iPhone|iPad|iPod|Android|webOS|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(ua);
+            const isIPadOS = (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const isTouchNarrow = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && window.innerWidth <= 1024);
+            const isNarrowScreen = window.innerWidth <= 820;
+            return isMobileUA || isIPadOS || isTouchNarrow || isNarrowScreen;
+        }
+
+        function getBusStopGuideUrl() {
+            return isMobileOrTabletDevice() ? 'map.html' : 'pcmap.html';
+        }
+
+        function updateBusStopMapLinks() {
+            const targetHref = getBusStopGuideUrl();
+            document.querySelectorAll('.js-bus-stop-map-link').forEach(link => {
+                link.setAttribute('href', targetHref);
+            });
+        }
+
+        function openBusStopGuide(event) {
+            if (event) event.preventDefault();
+            window.location.href = getBusStopGuideUrl();
+            return false;
+        }
+
+        updateBusStopMapLinks();
+        window.addEventListener('resize', updateBusStopMapLinks);
     </script>
 </body>
 </html>
