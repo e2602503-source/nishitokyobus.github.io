@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>西東京バス 運行情報案内 | 創価大学 【2.6版】</title>
+    <title>西東京バス 運行情報案内 | 創価大学 【Ver2.6.1】</title>
     <style>
         :root {
             --bg-page: #f8fafc;
@@ -289,7 +289,7 @@
     <div class="board-container">
         <div class="alpha-banner">
             <div style="display:flex; align-items:center; gap:8px;">
-                <span class="alpha-badge-tag">2.6版</span>
+                <span class="alpha-badge-tag">Ver2.6.1</span>
                 <span>西東京バス運行案内</span>
             </div>
             <div class="day-switch-bar">
@@ -357,15 +357,15 @@
         <div class="dest-guide-grid" id="station-dest-guide" style="display: none;">
             <div class="dest-guide-card">
                 <div class="dest-guide-title">理工学部各棟・中央図書館・池田記念講堂・創価女子短期大学</div>
-                <div class="dest-guide-desc">「創価大正門・東京富士美術館」で下車（直通・ひ02・16号・各循環）</div>
+                <div class="dest-guide-desc">「創価大正門・東京富士美術館」で下車（直通・ひ02・創価大学循環）</div>
             </div>
             <div class="dest-guide-card">
                 <div class="dest-guide-title">中央教育棟・看護学部棟・学生センター</div>
-                <div class="dest-guide-desc">「創価大学創大門」で下車（ひ04・16号06循環）</div>
+                <div class="dest-guide-desc">「創価大学創大門」で下車（ひ04・16号06・創価大学循環）</div>
             </div>
             <div class="dest-guide-card">
                 <div class="dest-guide-title">本部棟・総合体育館・東洋哲学研究所</div>
-                <div class="dest-guide-desc">「創価大学栄光門」で下車（栄光門直通便・各循環）</div>
+                <div class="dest-guide-desc">「創価大学栄光門」で下車（栄光門直通便・創価大学循環）</div>
             </div>
         </div>
 
@@ -551,7 +551,7 @@
                 if (!manualReload) return;
                 if (btn) {
                     btn.disabled = false;
-                    btn.textContent = '最新の状態に再読み込み';
+                    btn.textContent = '再度読み込み';
                 }
                 if (stillInMaintenance && feedback) {
                     const now = new Date();
@@ -1253,7 +1253,7 @@
             const footerDesc = document.getElementById('footer-desc');
             if (isFromCampus) {
                 operatorLabel.textContent = '創価大学 西東京バス運行情報案内';
-                boardTitle.innerHTML = '創価大学 ➜ 八王子駅・拝島方面 運行情報 <span class="eng">Soka University ➜ Station</span>';
+                boardTitle.innerHTML = '創価大学 ➜ 八王子駅・拝島駅方面 運行情報 <span class="eng">Soka University ➜ Station</span>';
                 footerDesc.textContent = '創価大学 西東京バス運行情報案内（西東京バス 正門・創大門・栄光門対応）';
             } else {
                 operatorLabel.textContent = '西東京バス 創価大学アクセス案内';
@@ -1310,12 +1310,12 @@
             const alertDetail = document.getElementById('alert-detail');
             const activeBadge = document.getElementById('active-platform-badge');
             if (isMorning) {
-                alertTitle.textContent = '【JR八王子駅：現在14番のりば】始発 〜 12:29発 ｜ 【京王八王子駅：4番のりば】';
+                alertTitle.textContent = '【JR八王子駅：現在14番のりば】 ｜ 【京王八王子駅：4番のりば】';
                 alertDetail.innerHTML = 'JR八王子駅北口は<strong>全便「14番のりば」</strong>、京王八王子駅は<strong>全便「4番のりば」</strong>から発車します。';
                 activeBadge.textContent = 'JR:14番 / 京王:4番';
                 activeBadge.style.backgroundColor = '#f59e0b';
             } else {
-                alertTitle.textContent = '【JR八王子駅：現在11番・12番のりば】12:30以降 ｜ 【京王八王子駅：4番のりば】';
+                alertTitle.textContent = '【JR八王子駅：現在11番・12番のりば】 ｜ 【京王八王子駅：4番のりば】';
                 alertDetail.innerHTML = 'JR八王子駅北口は系統別に<strong>「11番・12番のりば」</strong>、京王八王子駅は<strong>全便「4番のりば」</strong>から発車します。';
                 activeBadge.textContent = 'JR:11・12番 / 京王:4番';
                 activeBadge.style.backgroundColor = '#0284c7';
@@ -1461,7 +1461,7 @@
             }
             if (odptRealtimeState.demoMode) {
                 html += `<div style="background:#f5f3ff; border:1px solid #c4b5fd; border-radius:8px; padding:10px 16px; font-size:0.82rem; color:#5b21b6; font-weight:700; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
-                    <span>🧪 遅延テストモード実行中（このタブ限り・通常起動時は常にOFFです）</span>
+                    <span>🧪 遅延テストモード実行中（このタブ限り表示中）</span>
                     <button onclick="resetDelayTestCompletely()" style="background:#7c3aed; color:#ffffff; border:none; padding:5px 12px; border-radius:6px; font-size:0.78rem; font-weight:700; cursor:pointer;">テスト終了（通常運行へ戻す）</button>
                 </div>`;
             }
